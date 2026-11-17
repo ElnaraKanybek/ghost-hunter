@@ -24,95 +24,113 @@ Using Matter.js? Uncomment its `<script>` tag in `index.html` and the build will
 
 ---
 
-# Sample Proposal - Breakout
-
-> [!note]
-> This is the proposal for the Breakout you built this semester, written as if it didn't exist yet. It's a solo contract. A duo or trio contract looks the same, just with more features and techniques.
+# Ghost Hunter
 
 ## ✒️ Pitch
 
-_Breakout_ is an arcade game. The player moves a paddle along the bottom of the screen with `a` and `d` and bounces a ball into a wall of bricks, pressing `Enter` to serve. Breaking bricks earns points and sometimes drops a power-up to catch. The player wins a level by breaking every brick and loses a heart each time the ball falls past the paddle. The best scores are saved.
+_Ghost Hunter_ is a top-down horror exploration game. The player moves with `w a s d`, and the flashlight always points in the direction the player is facing. On the title menu, `w`, `s` and `Enter` choose Play or Instructions. The mansion is pitch black, so the flashlight cone is the only way to see the walls, furniture and ghosts. Holding the beam on a ghost for 2 seconds captures it, ghosts that reach the player drain their health, and the player wins by capturing every ghost before their health runs out.
 
 ## 📜 Contract
 
-> [!note]
-> Build your contract with the [Contract Builder](http://game.singh.gg/docs/project/contract) and replace this section with the Markdown it gives you. It includes the link to your contract.
+[Open in the contract builder](https://game.singh.gg/docs/project/contract/#c=pVfBctw2DP0VDM-q7TS3PcZx0rTNNFOnk0MnB4qCRGYpUkNQq2oy-fcOQEm7azuTrnuytYRA4OE9APqqDpjIxaB2LyqVXfaoduqtjZThlzFkTKpSPfY1JlK7v9WdDzpp-E2Huca9-lypg2swqp1SlUpxYqOvymXs1U511KtKBd1jOY9TwKR2P72o1BBdyKR2N5WaLCY2oGSuKeuMdK0q1cSAnywGtVN3B0wz5KQDuexiABcgW4RO9wjyBjROd0n3YHSAGiEn13WYsDk1VZUadMpOe7VTfwQ880jQOyIXOsUo9EhZ90OJ2sRmiZ_Qt_zft2pL0QV6XorvAuU0Gr6d7vmnqy90nvatjZEjglNTiCUhqRT0GEaIAwYCDYPuEMjGid9hGxNDTtET6NAUFKL2lTzdkdEDQsI8pkCQ49HpGUy3q4sY_HwhNJ3LF0BznjuXp046GAsDJmhR5zFxvqmTouYIvXahgsllCyb2vcuCjc7gUVOGFzfQuLbFhCFDo2e6OkvslThHAp0QRsKmgnrM0DPvV3d8tPDHs8sJcX91MT_shfzAkF12SNciwkesKNK0muAl0Fgbr4mQIFudgSyHPMRC6gpoSC5jBRa1z1YKb12u4z-FBKiNhRgQ4gFTcg0ScNp9PGCPIT_Qi5_h55MbL8Qhz8OzyfDRItxaNHuCKaZ96-MEQ0l7UUPrgvZL3SpA6RftGEQykqoELahp-PX-dTRQ-2j2BYc8D9hgSwW_BuoZ-piQMQ2CT-s8gncHoQPXqPOx1p6umqv8gFffj7UQjGKPW2gEMcFaQasPCCGehncp2RaZHIEuZKnR6oOLY6Ij8Dc_5t8nR8PKwQrOjspk-M7hvZ2fpu5HmxChk5gYcwJtMhwcudrPR7X6eSeoTzo0mKiSB2M1gzRZLBWvUffctUPMTAIuu1TKIxK0Kfab1WMa5ymeRSH44GkA_xf3N16T9a6zubBPD8v5D9GnmTL2dH30sAG8Hr3WaR-Q6E9kfDA9gTNCrweGp_ba7CGOmVyDRSrH0EwMWMFkHXdZCUcsJj3L38HrGRN7abVxoStisdE3JwMGpekucLYxcY9AE0NDa9bcVOTNcWh48i1vrrvFuXTEo0RX7DgNlk3xxfc2EUvVWV4X1gmfu49IetcVeFdfy7B-r4114fHMvuOWWsCgyWWZMDXmCTEsfK4KlSuh6ik7mqUpS_MqWw33K5lrU1jQE5MkhX-C13YVTfHL9xRP9By0TPQXoMXQ3EbvHS-TR84W_D54PT-95Hw8Eo1jFujK5JUOWLrxpP2yxbRjCo7Rqral5gGhocGMJtPqyoWN-o-6wSfxKxdtU0_otpF7Y1vxuji9EMgvo7sQyA8covF4L5IXNIV6JiGGe6v3-KgrnDWMB4vkJp5VqPWYGJthuYaq7cQ6WSP2i05JbnwS7NY7s0eZKU_019iWjVJaPratlOQZJOyifp5kv0-5IxxFayXxyQXaPhWWVlfWpoQi9g5uALmvufPN6PeypHNuy4zPHE0ZTuyWmdTIRnZh7hSaC3PnTSLTf1ffK232XYpjaKAfyRmRIm3lTihKJDFYi8hNnnH6652YbQv3S0GOHfBY5-3mDKb3R__LInTqlK953gcYhvHiBXvs6fFevX1MUnW6HawP65HEXZqR63W3fEFo7yGhrA8GGbsUx86CXLV8pAT-ZOmcAcpMvnN03p4uRaFZu_ZIuPrYMDu7m7LzXsyOXn-M3udv_wI) · Fingerprint `4e459b`
 
-| Type      | Item                 | Pts     | Owner | Where                                | Done when                                                                                                                                                        | Partial                                                                       |
-| --------- | -------------------- | ------- | ----- | ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| Core      | Global state machine | 10      |       | `src/states/`                        | Every transition in the game state diagram can be triggered in the game                                                                                          | One transition is missing                                                     |
-| Core      | Instructions         | 5       |       | `src/states/InstructionsState.js`    | The title screen opens a page showing the controls, the goal, and what each power-up does                                                                        | Controls only                                                                 |
-| Core      | Git usage            | 5       |       |                                      | One branch per feature merged into `main`, with commits on at least 10 different days                                                                            | Branches are used, but most commits are in the last week                      |
-| Core      | Inheritance          | 10      |       | `src/objects/PowerUp.js`             | `PowerUp` has 6 subclasses that share falling, the sprite, and collision, and each one overrides `activate()`                                                    | Only 2 subclasses                                                             |
-| Core      | Types & JSDoc        | 10      |       |                                      | The Checks workflow passes on the final commit, every function and class has a JSDoc block, and typedefs shared by more than one file live in `src/globals.d.ts` | The Checks workflow passes, but some functions or classes have no JSDoc block |
-| Feature   | Power-ups            | 10      | Alex  | `src/objects/powerUps.js`            | Breaking a brick sometimes drops a power-up. Catching it with the paddle triggers multi-ball, shooting, speed up, speed down, or through-ball                    | Power-ups drop and can be caught, but only multi-ball works                   |
-| Feature   | Locked brick         | 10      | Alex  | `src/objects/Brick.js`, `KeyPowerUp` | From level 2, a locked brick bounces the ball off. A key power-up drops while it's left, and catching the key lets the next hit break it                         | The locked brick blocks the ball, but no key drops                            |
-| Technique | Collision            | 10      |       | `lib/Collision.js`, `PlayState`      | The ball bounces off the paddle, the walls, and the side of each brick it hits                                                                                   | The ball always bounces vertically, even off a brick's side                   |
-| Technique | Goal structure       | 5       |       | `PlayState`                          | Breaking every brick wins the level and starts the next. Losing all 3 hearts ends the game                                                                       | Losing works, but there's only one level                                      |
-| Technique | Scoring / rewards    | 5       |       | `PlayState`, `src/objects/Brick.js`  | Each brick is worth more the higher its tier, and the score shows in the HUD                                                                                     | Every brick is worth the same                                                 |
-| Technique | Persistence, minimal | 5       |       | `src/scores.js`                      | The top 10 scores and names survive a page reload and show on the high score screen                                                                              | Scores are saved but names aren't                                             |
-| Technique | Pause                | 5       |       | `PlayState`                          | Pressing `p` freezes the ball, paddle, and power-ups and pauses the music, and pressing it again resumes                                                         | The ball freezes but power-ups keep falling                                   |
-| Technique | Juice                | 10      |       | `src/objects/Particle.js`            | Bricks burst into particles in their own colour, and the paddle flashes when it catches a power-up                                                               | Particles only                                                                |
-| Technique | Sprites              | 5       |       | `src/sprites.js`                     | The paddle, ball, bricks, hearts, and power-ups all come from the sprite sheet                                                                                   | One placeholder rectangle is left                                             |
-|           | **Total**            | **105** |       |                                      |                                                                                                                                                                  |                                                                               |
+**Team**: Elnara Kanybek · **Total**: 105 / 100
 
-## 🤖 State Diagram
+| Type | Item | Pts | Owner | Where | Done when | Partial |
+| --- | --- | --- | --- | --- | --- | --- |
+| Core | Global state machine | 10 |  | `src/states/` | Every transition in the game state diagram can be triggered in the game | One transition is missing |
+| Core | Instructions | 5 |  | `src/states/InstructionsState.js` | Choosing Instructions on the title menu opens a page showing the controls and the goal, and Escape returns to the title | Controls only |
+| Core | Git usage | 5 |  |  | One branch per feature merged into main, with commits on at least 10 different days. | Branches are used, but most commits are in the last week. |
+| Core | Inheritance | 10 |  | `src/entities/Ghost.js` | Ghost has 3 subclasses that share position, sprite, health and hitbox, and each one overrides its movement | Only 2 subclasses |
+| Core | Types & JSDoc | 10 |  |  | The Checks workflow passes on the final commit, every function and class has a JSDoc block, and typedefs shared by more than one file live in src/globals.d.ts. | The Checks workflow passes, but some functions or classes have no JSDoc block. |
+| Feature | Ghost behaviours | 10 | Elnara Kanybek | `src/entities/WispGhost.js, src/entities/HunterGhost.js, src/entities/ShyGhost.js` | Three ghost types act visibly differently: one wanders, one chases when the beam is not on it, one flees from the beam | Only two ghost types behave differently |
+| Feature | Flashlight and capture | 10 | Elnara Kanybek | `src/systems/Flashlight.js, src/systems/DarknessRenderer.js` | The map is black outside the flashlight cone, which points the way the player is facing, and holding the cone on a ghost for 2 seconds captures it and updates the counter | The cone lights the map but capturing does not work |
+| Technique | Entity state machine | 10 |  | `src/states/ghost/, lib/StateMachine.js` | Each ghost switches between wander, chase, flee and captured, and every state has its own update and render | Only the wander and chase states work |
+| Technique | Collision | 10 |  | `lib/Collision.js, src/states/PlayState.js` | The player and ghosts are blocked by walls and furniture, and the flashlight cone detects ghosts inside the beam | Walls block movement but the cone does not detect ghosts |
+| Technique | Juice | 10 |  | `lib/ParticleSystem.js, lib/ScreenShake.js, src/systems/Flashlight.js` | Capturing a ghost bursts particles, a ghost hit shakes the screen, and the flashlight flickers | Only two of the three effects work |
+| Technique | Goal structure | 5 |  | `src/states/PlayState.js` | Capturing every ghost wins the game, and health reaching 0 ends it | Losing works, but there is no win condition |
+| Technique | Sound & music | 5 |  | `src/assets.js, src/states/PlayState.js` | Background music plays, and there are sound effects for the UI and at least 3 gameplay actions | Music plays but sound effects are missing |
+| Technique | Enums | 5 |  | `src/enums.js` | Game states, ghost types, ghost states, sounds and images are all referenced through enums, with no magic strings | Ghost types and states use enums, but sounds and images still use strings |
 
-This contract doesn't include **Entity state machine**, so only the game states need a diagram.
+
+## 🤖 State Diagrams
+
+### Game states
 
 ```mermaid
 stateDiagram-v2
     [*] --> Title
-    Title --> PaddleSelect: Enter on Start
-    Title --> HighScores: Enter on High Scores
     Title --> Instructions: Enter on Instructions
     Instructions --> Title: Escape
-    HighScores --> Title: Escape
-    PaddleSelect --> Title: Escape
-    PaddleSelect --> Serve: Enter
-    Serve --> Play: Enter
-    Play --> Serve: ball falls, hearts left
-    Play --> GameOver: ball falls, no hearts left
-    Play --> Victory: every brick broken
-    Victory --> Serve: Enter for the next level
-    GameOver --> EnterHighScore: score is in the top 10
-    GameOver --> Title: Enter, score isn't in the top 10
-    EnterHighScore --> HighScores: Enter
+    Title --> Play: Enter on Play
+    Play --> Win: every ghost captured
+    Play --> GameOver: health == 0
+    Win --> Title: Enter
+    GameOver --> Title: Enter
+```
+
+### Ghost entity states
+
+```mermaid
+stateDiagram-v2
+    [*] --> Wander
+    Wander --> Chase: player in range and beam not on ghost (HunterGhost)
+    Chase --> Wander: player leaves range
+    Wander --> Flee: beam on ghost (ShyGhost)
+    Flee --> Wander: beam off ghost for 2 seconds
+    Wander --> Captured: beam held on ghost for 2 seconds
+    Chase --> Captured: beam held on ghost for 2 seconds
+    Flee --> Captured: beam held on ghost for 2 seconds
+    Captured --> [*]: ghost removed and counter updated
 ```
 
 ## 🗺️ Types Table
 
-| Thing with types | Base class | Subclasses                                                                                                      | What the base class shares                        |
-| ---------------- | ---------- | --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
-| Power-up         | `PowerUp`  | `MultiBallPowerUp`, `KeyPowerUp`, `ShootingPowerUp`, `SpeedUpPowerUp`, `SpeedDownPowerUp`, `ThroughBallPowerUp` | Position, sprite, falling, collision, `collect()` |
-| Brick            | —          | — (tier, colour, and being locked are just data)                                                                | —                                                 |
+| Thing with types | Base class   | Subclasses                                                                   | What the base class shares                                                                  |
+| ---------------- | ------------ | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| Ghost            | `Ghost`      | `WispGhost`, `HunterGhost`, `ShyGhost`                                       | Position, sprite, health, hitbox, state machine, capture progress, `update()`, `render()`  |
+| Ghost state      | `GhostState` | `GhostWanderState`, `GhostChaseState`, `GhostFleeState`, `GhostCapturedState` | Reference to the ghost, `enter()`, `exit()`, `update()`, `render()`                         |
+| Wall, furniture  | none         | none (the type is just data in the map)                                      | none                                                                                        |
 
 ## 🧵 Wireframes
 
-> [!note]
-> These are screenshots because Breakout already exists. **Yours won't look like this**: your game doesn't exist yet, so a rough sketch on paper or in [Excalidraw](https://excalidraw.com/) is exactly what I expect. Boxes and labels are fine.
-
 ![Title screen](./docs/wireframes/title.png)
 
-The title screen spells the name out in bricks, so the player sees the game's main object before they start. `w` and `s` move between the options, and `Enter` picks one.
+The title screen shows the mansion at night behind the game name, with a menu where `w` and `s` move between the options and `Enter` picks one.
 
 ![Gameplay](./docs/wireframes/play.png)
 
-The level and score sit in the top corners, with the hearts next to the score, so the middle of the screen stays clear for the ball and the falling power-ups.
+The health hearts sit in the top left and the ghost counter in the top right, so the middle of the screen stays dark and clear. The flashlight cone points the way the player is facing, and a ghost inside the cone fills the capture bar at the bottom.
 
 ## 🎨 Assets
 
 ### 🖼️ Images
 
-- The sprite sheet, hearts, and arrows come from [CS50's Breakout](https://github.com/games50/breakout) by Colton Ogden.
+> [!note]
+> I have not decided yet which tileset to use for the mansion, so both options are listed below. I will keep only the one I end up using before the final.
+
+**Tileset options (undecided)**
+
+- Option A: [Gravewood Manor Lite](https://infreak.itch.io/gravewood-manor-lite) by yusufkrtp (InFreak on itch.io), a gothic manor tileset and props at 32x32. It is free for commercial and non-commercial use and modifications are allowed.
+- Option B: [Roguelike/RPG pack](https://opengameart.org/content/roguelikerpg-pack-1700-tiles) by Kenney, 16x16 version converted by Lynn Evers, for floors, walls, doors and furniture, plus the [Roguelike Indoor pack](https://opengameart.org/content/roguelike-indoor-pack) by Kenney for extra furniture. Both are licensed CC0.
+
+**Characters**
+
+- Player sprite (survivor): [Apocalypse](https://cuddle-bug.itch.io/apocalypse) character pack by cuddle bug, 32x32. It is free for commercial and non-commercial use and modifications are allowed, but it cannot be resold or redistributed.
+- Ghost maid (HunterGhost): [Gravewood Manor Lite](https://infreak.itch.io/gravewood-manor-lite) by yusufkrtp, same licence as above.
+- White ghost (WispGhost) and grey ghost (ShyGhost): [Ghost monster](https://opengameart.org/content/ghost-monster) by ImogiaGames, licensed CC0. It is a remix of the ghost from the Skeleton and Ghost spritesheet by Balmer, and two of its colour variations are used.
 
 ### ✏️ Fonts
 
-- [Joystix](https://www.dafont.com/joystix.font) by Typodermic Fonts for all the text.
+- [Creepster](https://fonts.google.com/specimen/Creepster) by Sideshow (Font Diner, Inc), licensed under the SIL Open Font License, for the title.
+- Press Start 2P by Cody "CodeMan38" Boisclair, from Google Fonts and licensed under the SIL Open Font License, for the HUD and menus.
 
 ### 🔊 Sounds
 
-- The sound effects and music come from [CS50's Breakout](https://github.com/games50/breakout) by Colton Ogden.
+- Play music: [Creepy Ambient Loop](https://opengameart.org/node/167286) by epb9000, licensed CC0.
+- Title music: [Ambient Horror Track 01](https://opengameart.org/content/ambient-horror-track-01) by Cleyton Kauffman, licensed CC0.
+- UI sounds: [Interface Sounds](https://kenney.nl/assets/interface-sounds) by Kenney, licensed CC0.
+- Footsteps and other gameplay sounds: [RPG Audio](https://kenney.nl/assets/rpg-audio), [Impact Sounds](https://kenney.nl/assets/impact-sounds) and [Sci-Fi Sounds](https://kenney.nl/assets/sci-fi-sounds) by Kenney, licensed CC0.
 
 ## 📦 Code Packages
 

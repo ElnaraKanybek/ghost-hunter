@@ -1,11 +1,12 @@
 /**
- * Game Name
+ * Ghost Hunter
  *
- * Authors
+ * Elnara Kanybek
  *
- * Brief description
+ * A top-down horror game: sweep a flashlight through a pitch-black mansion
+ * and hold the beam on every ghost to capture it before they drain your health.
  *
- * Asset sources
+ * Asset sources are listed in README.md.
  */
 
 import Canvas from "@lib/Canvas.js";

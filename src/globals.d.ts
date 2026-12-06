@@ -11,6 +11,12 @@
 // };
 
 declare global {
+	/** A position in pixels, used by the map, the actors and the flashlight. */
+	type Point = {
+		x: number;
+		y: number;
+	};
+
 	/** One frame's rectangle on a sprite sheet, used by Sprite.loadByConfig(). */
 	type SpriteFrameDefinition = {
 		x: number;

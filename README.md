@@ -120,6 +120,12 @@ The health hearts sit in the top left and the ghost counter in the top right, so
 - Ghost maid (HunterGhost): [Gravewood Manor Lite](https://infreak.itch.io/gravewood-manor-lite) by yusufkrtp, same licence as above.
 - White ghost (WispGhost) and grey ghost (ShyGhost): [Ghost monster](https://opengameart.org/content/ghost-monster) by ImogiaGames, licensed CC0. It is a remix of the ghost from the Skeleton and Ghost spritesheet by Balmer, and two of its colour variations are used.
 
+**Screens (AI-generated)**
+
+- Title screen background (`background.png`): generated with ChatGPT (OpenAI). 
+- Instructions pages (`instructions-1.png` to `instructions-4.png`): generated with ChatGPT (OpenAI).
+- Game over and win screens (`game-over.png`, `win.png`): generated with ChatGPT (OpenAI). 
+
 ### ✏️ Fonts
 
 - [Creepster](https://fonts.google.com/specimen/Creepster) by Sideshow (Font Diner, Inc), licensed under the SIL Open Font License, for the title.

@@ -3,6 +3,8 @@ import State from "@lib/State.js";
 import { MusicTracks } from "@src/assets.js";
 import { CANVAS_HEIGHT, CANVAS_WIDTH, DEBUG_TOGGLE_KEY } from "@src/config.js";
 import { FontName, StateName } from "@src/enums.js";
+import { MANSION_LAYOUT } from "@src/levels.js";
+import TileMap from "@src/systems/TileMap.js";
 
 /**
  * Runs the game itself.
@@ -10,12 +12,15 @@ import { FontName, StateName } from "@src/enums.js";
  * @extends {State<unknown>}
  */
 export default class PlayState extends State {
+	/** @type {TileMap | undefined} */
+	map;
 	/**
 	 * @param {unknown} props Transition data (unused).
 	 * @returns {void}
 	 */
 	enter(props) {
 		super.enter(props);
+		this.map = new TileMap(MANSION_LAYOUT, this.game.images);
 		this.game.music.play(MusicTracks.Play);
 	}
 
@@ -44,6 +49,7 @@ export default class PlayState extends State {
 	 * @returns {void}
 	 */
 	render(context) {
+		this.map?.render(context);
 		context.fillStyle = "white";
 		context.textAlign = "center";
 		context.font = `8px ${FontName.Hud}`;

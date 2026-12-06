@@ -46,12 +46,30 @@ declare global {
 		weight: number;
 	};
 
+	/**
+	 * One prop from Gravewood's props.json. anchor is the point placed on the
+	 * map; collision is [x, y, width, height] on the prop's own canvas, or null.
+	 */
+	type GravewoodProp = {
+		kind: string;
+		canvas: [number, number];
+		anchor: [number, number];
+		collision: [number, number, number, number] | null;
+		anim?: { frames: number; frame_size: [number, number]; fps: number };
+	};
+
 	/** The Gravewood tileset files, as loaded by gravewood.js. */
 	type GravewoodData = {
 		wall: { tiles: GravewoodWallTile[] };
 		features: { tiles: GravewoodTile[] };
 		parquet: { tiles: GravewoodFloorTile[] };
 		rug: { tiles: GravewoodRugTile[] };
+		props: Record<string, GravewoodProp>;
+	};
+
+	/** A prop in a level: its props.json name and its anchor point, in pixels. */
+	type PropPlacement = Point & {
+		name: string;
 	};
 
 	/** A wall decoration, like a window. col and row are its upper wall-face tile. */
@@ -63,6 +81,7 @@ declare global {
 	type LevelDefinition = {
 		vertices: readonly string[];
 		features: readonly FeaturePlacement[];
+		props: readonly PropPlacement[];
 		playerStart: TilePosition;
 		ghostStarts: readonly TilePosition[];
 	};

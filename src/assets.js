@@ -95,6 +95,36 @@ export const imageDefinitions = [
 		width: 16,
 		height: 24,
 	},
+	{
+		name: ImageName.DustSheetArmchair,
+		path: `${GRAVEWOOD}/props/dust_sheet_armchair.png`,
+		width: 24,
+		height: 24,
+	},
+	{
+		name: ImageName.BrokenChair,
+		path: `${GRAVEWOOD}/props/broken_chair.png`,
+		width: 24,
+		height: 24,
+	},
+	{
+		name: ImageName.Candelabra,
+		path: `${GRAVEWOOD}/props/candelabra_anim.png`,
+		width: 96,
+		height: 24,
+	},
+	{
+		name: ImageName.WallSconce,
+		path: `${GRAVEWOOD}/props/wall_sconce_anim.png`,
+		width: 96,
+		height: 16,
+	},
+	{
+		name: ImageName.Portrait,
+		path: `${GRAVEWOOD}/props/portrait_small.png`,
+		width: 10,
+		height: 12,
+	},
 ];
 
 /**

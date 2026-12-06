@@ -26,10 +26,17 @@ export const ImageName = {
 	ManorWall: "manor-wall",
 	WallFeatures: "wall-features",
 	Rug: "rug",
+	// Prop images use their name from props.json, so a prop finds its image
+	// with images.get(placement.name).
 	Armchair: "armchair",
 	Sofa: "sofa",
-	TeaTable: "tea-table",
-	Vase: "vase",
+	TeaTable: "tea_table",
+	Vase: "vase_dead_flowers",
+	DustSheetArmchair: "dust_sheet_armchair",
+	BrokenChair: "broken_chair",
+	Candelabra: "candelabra_anim",
+	WallSconce: "wall_sconce_anim",
+	Portrait: "portrait_small",
 };
 
 export const SoundName = {

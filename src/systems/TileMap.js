@@ -1,9 +1,11 @@
 import Animation from "@lib/Animation.js";
+import { isAABBCollision } from "@lib/Collision.js";
 import Images from "@lib/Images.js";
 import Sprite from "@lib/Sprite.js";
 import { TILE_SIZE } from "@src/config.js";
 import { ImageName, TileSymbol } from "@src/enums.js";
 import { getGravewood } from "@src/gravewood.js";
+import Prop from "@src/objects/Prop.js";
 import Camera from "./Camera.js";
 
 /**
@@ -31,6 +33,9 @@ const FIRE_FPS = 8;
  * - otherwise: the wall tile whose pattern_4x4 matches the 4 x 4 block of
  *   corners around it, which gives the right wall top, edge, corner or face
  *
+ * Props (furniture, portraits, candles) come from props.json. Floor props
+ * block movement with their collision box; wall props never do.
+ *
  * For collision, every corner point owns the 16 x 16 square centred on it,
  * so a pixel is solid when its nearest corner is wall or wall face. That
  * keeps the solid area close to the wall lines drawn on edge tiles.
@@ -47,6 +52,12 @@ export default class TileMap {
 
 	/** @type {{ col: number, row: number, animation: Animation<Sprite> }[]} */
 	animatedTiles = [];
+
+	/** @type {Prop[]} Portraits and sconces, drawn right on the wall. */
+	wallProps = [];
+
+	/** @type {Prop[]} Furniture, sorted top to bottom so lower ones draw in front. */
+	floorProps = [];
 
 	/** @type {Point} Top-left of the player's starting tile, in pixels. */
 	playerStart;
@@ -96,6 +107,18 @@ export default class TileMap {
 		for (const feature of level.features) {
 			this.placeFeature(feature);
 		}
+
+		for (const placement of level.props) {
+			const prop = new Prop(
+				placement,
+				this.gravewood.props[placement.name],
+				images,
+			);
+
+			(prop.isOnWall ? this.wallProps : this.floorProps).push(prop);
+		}
+
+		this.floorProps.sort((a, b) => a.baseY - b.baseY);
 	}
 
 	/**
@@ -335,7 +358,8 @@ export default class TileMap {
 	}
 
 	/**
-	 * Returns whether a rectangle touches no wall, like isAreaOpen() in Zelda.
+	 * Returns whether a rectangle touches no wall and no furniture, like
+	 * isAreaOpen() in Zelda.
 	 * Actors call this before every step they take.
 	 *
 	 * @param {CollisionRectangle} rectangle Rectangle in pixels, like a hurtbox.
@@ -364,11 +388,13 @@ export default class TileMap {
 			}
 		}
 
-		return true;
+		return this.floorProps.every(
+			(prop) => !prop.hitbox || !isAABBCollision(rectangle, prop.hitbox),
+		);
 	}
 
 	/**
-	 * Plays the fireplace flames.
+	 * Plays the fireplace flames and the candle flames.
 	 *
 	 * @param {number} dt Elapsed seconds.
 	 * @returns {void}
@@ -377,6 +403,10 @@ export default class TileMap {
 		for (const tile of this.animatedTiles) {
 			tile.animation.update(dt);
 			this.tiles[tile.row][tile.col] = tile.animation.getCurrentFrame();
+		}
+
+		for (const prop of [...this.wallProps, ...this.floorProps]) {
+			prop.update(dt);
 		}
 	}
 
@@ -404,6 +434,10 @@ export default class TileMap {
 			for (let col = firstCol; col <= lastCol; col++) {
 				this.tiles[row][col].render(context, col * TILE_SIZE, row * TILE_SIZE);
 			}
+		}
+
+		for (const prop of [...this.wallProps, ...this.floorProps]) {
+			prop.render(context);
 		}
 	}
 }

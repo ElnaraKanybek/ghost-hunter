@@ -48,12 +48,22 @@ export const SoundName = {
 	PlayerHurt: "player-hurt",
 };
 
-// The four ways the player sprite can face.
+/**
+ * The four ways the player sprite can face.
+ *
+ * @type {Directions}
+ */
 export const Direction = {
 	Down: "down",
 	Up: "up",
 	Right: "right",
 	Left: "left",
+};
+
+/** @type {PlayerStates} */
+export const PlayerStateName = {
+	Idle: "idle",
+	Walk: "walk",
 };
 
 // One character per corner point in a level layout.

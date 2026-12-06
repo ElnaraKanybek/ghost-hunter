@@ -10,7 +10,27 @@
 // 	type: EnemyType;
 // };
 
+import type PlayerEntity from "./entities/Player.js";
+
 declare global {
+	type Player = PlayerEntity;
+
+	// Direction values shared by movement and directional animations.
+	type Directions = {
+		readonly Up: "up";
+		readonly Down: "down";
+		readonly Left: "left";
+		readonly Right: "right";
+	};
+
+	/** One of the four directions the player sprite can face. */
+	type Facing = Directions[keyof Directions];
+
+	type PlayerStates = {
+		readonly Idle: "idle";
+		readonly Walk: "walk";
+	};
+
 	/** A position in pixels, used by the map, the actors and the flashlight. */
 	type Point = {
 		x: number;
@@ -98,5 +118,3 @@ declare global {
 	// // biome-ignore lint/suspicious/noExplicitAny: this copy of Matter ships without types.
 	// const Matter: any;
 }
-
-export {};

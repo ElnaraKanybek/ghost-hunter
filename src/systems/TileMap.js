@@ -118,7 +118,7 @@ export default class TileMap {
 			(prop.isOnWall ? this.wallProps : this.floorProps).push(prop);
 		}
 
-		this.floorProps.sort((a, b) => a.baseY - b.baseY);
+		this.floorProps.sort((a, b) => a.sortY - b.sortY);
 	}
 
 	/**
@@ -411,7 +411,8 @@ export default class TileMap {
 	}
 
 	/**
-	 * Draws only the tiles the camera can see, not all 1,600 of them.
+	 * Draws only the tiles the camera can see, not all 1,600 of them, and the
+	 * wall props. Furniture is drawn by PlayState, sorted with the actors.
 	 *
 	 * @param {CanvasRenderingContext2D} context Rendering context.
 	 * @param {Camera} camera Camera looking at the map.
@@ -436,7 +437,7 @@ export default class TileMap {
 			}
 		}
 
-		for (const prop of [...this.wallProps, ...this.floorProps]) {
+		for (const prop of this.wallProps) {
 			prop.render(context);
 		}
 	}

@@ -13,3 +13,11 @@ export const TILE_SIZE = 16;
 
 // How many screen pixels one world pixel takes. 2 shows 20 x 11 tiles at a time.
 export const CAMERA_ZOOM = 2;
+
+// Player tuning.
+export const PLAYER_SPEED = 70;
+export const PLAYER_MAX_HEALTH = 3;
+
+// Seconds the player can't be hurt again after a hit, and how fast they blink.
+export const PLAYER_DAMAGE_COOLDOWN = 1.2;
+export const PLAYER_BLINK_INTERVAL = 0.1;

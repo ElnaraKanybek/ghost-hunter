@@ -27,8 +27,8 @@ export default class Prop {
 		this.x = placement.x - anchorX;
 		this.y = placement.y - anchorY;
 
-		/** The placement's y, which is where the prop touches the floor or wall. */
-		this.baseY = placement.y;
+		/** Where the prop touches the floor, for depth sorting with actors. */
+		this.sortY = placement.y;
 
 		this.isOnWall = definition.kind === WALL_KIND;
 

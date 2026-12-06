@@ -24,6 +24,8 @@ export const ImageName = {
 	Ghosts: "ghosts",
 	Parquet: "parquet",
 	ManorWall: "manor-wall",
+	WallFeatures: "wall-features",
+	Rug: "rug",
 	Armchair: "armchair",
 	Sofa: "sofa",
 	TeaTable: "tea-table",
@@ -47,14 +49,9 @@ export const Direction = {
 	Left: "left",
 };
 
-// One character per tile in a level layout.
+// One character per corner point in a level layout.
 export const TileSymbol = {
 	Wall: "#",
 	Floor: ".",
-	PlayerStart: "P",
-	Ghost: "G",
-	Armchair: "a",
-	Sofa: "s",
-	TeaTable: "t",
-	Vase: "v",
+	Rug: "r",
 };

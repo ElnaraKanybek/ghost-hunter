@@ -18,6 +18,7 @@ import {
 } from "./assets.js";
 import { CANVAS_HEIGHT, CANVAS_WIDTH, PIXEL_ART } from "./config.js";
 import { StateName } from "./enums.js";
+import { loadGravewood } from "./gravewood.js";
 import GameOverState from "./states/GameOverState.js";
 import InstructionsState from "./states/InstructionsState.js";
 import PlayState from "./states/PlayState.js";
@@ -37,5 +38,6 @@ game.addState(StateName.Play, PlayState);
 game.addState(StateName.Win, WinState);
 game.addState(StateName.GameOver, GameOverState);
 
+await loadGravewood();
 game.services.stateMachine.change(StateName.TitleScreen);
 game.start();

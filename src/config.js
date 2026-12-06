@@ -10,3 +10,6 @@ export const DEBUG_TOGGLE_KEY = "Q";
 
 // Width and height of one map tile in pixels.
 export const TILE_SIZE = 16;
+
+// How many screen pixels one world pixel takes. 2 shows 20 x 11 tiles at a time.
+export const CAMERA_ZOOM = 2;

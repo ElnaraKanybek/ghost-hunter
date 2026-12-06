@@ -60,6 +60,18 @@ export const imageDefinitions = [
 		height: 128,
 	},
 	{
+		name: ImageName.WallFeatures,
+		path: `${GRAVEWOOD}/tiles/wall_features_ash_blue/tiles_16.png`,
+		width: 128,
+		height: 80,
+	},
+	{
+		name: ImageName.Rug,
+		path: `${GRAVEWOOD}/tiles/rug_wine/tiles_16.png`,
+		width: 64,
+		height: 64,
+	},
+	{
 		name: ImageName.Armchair,
 		path: `${GRAVEWOOD}/props/armchair.png`,
 		width: 24,

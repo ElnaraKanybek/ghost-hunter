@@ -3,7 +3,8 @@ import State from "@lib/State.js";
 import { MusicTracks } from "@src/assets.js";
 import { CANVAS_HEIGHT, CANVAS_WIDTH, DEBUG_TOGGLE_KEY } from "@src/config.js";
 import { FontName, StateName } from "@src/enums.js";
-import { MANSION_LAYOUT } from "@src/levels.js";
+import { MANSION } from "@src/levels.js";
+import Camera from "@src/systems/Camera.js";
 import TileMap from "@src/systems/TileMap.js";
 
 /**
@@ -14,22 +15,30 @@ import TileMap from "@src/systems/TileMap.js";
 export default class PlayState extends State {
 	/** @type {TileMap | undefined} */
 	map;
+
+	/** @type {Camera | undefined} */
+	camera;
+
 	/**
 	 * @param {unknown} props Transition data (unused).
 	 * @returns {void}
 	 */
 	enter(props) {
 		super.enter(props);
-		this.map = new TileMap(MANSION_LAYOUT, this.game.images);
+		this.map = new TileMap(MANSION, this.game.images);
+		this.camera = new Camera(this.map.width, this.map.height);
+		this.camera.follow(this.map.playerStart);
 		this.game.music.play(MusicTracks.Play);
 	}
 
 	/**
-	 * @param {number} _dt Elapsed seconds.
+	 * @param {number} dt Elapsed seconds.
 	 * @returns {void}
 	 */
-	update(_dt) {
+	update(dt) {
 		const { debug, input, stateMachine } = this.game;
+
+		this.map?.update(dt);
 
 		if (input.isKeyPressed(DEBUG_TOGGLE_KEY)) {
 			debug.setVisible(!debug.isVisible);
@@ -49,7 +58,13 @@ export default class PlayState extends State {
 	 * @returns {void}
 	 */
 	render(context) {
-		this.map?.render(context);
+		if (this.map && this.camera) {
+			context.save();
+			this.camera.apply(context);
+			this.map.render(context, this.camera);
+			context.restore();
+		}
+
 		context.fillStyle = "white";
 		context.textAlign = "center";
 		context.font = `8px ${FontName.Hud}`;

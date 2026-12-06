@@ -1,21 +1,33 @@
 import Input from "@lib/Input.js";
 import State from "@lib/State.js";
 import { CANVAS_HEIGHT, CANVAS_WIDTH } from "@src/config.js";
-import { StateName } from "@src/enums.js";
+import { FontName, SoundName, StateName } from "@src/enums.js";
 
 /**
- * Shows the end of the game until the player returns to the title.
+ * Shown when the player's health reaches 0. Enter returns to the title.
  *
  * @extends {State<unknown>}
  */
 export default class GameOverState extends State {
 	/**
+	 * @param {unknown} props Transition data (unused).
+	 * @returns {void}
+	 */
+	enter(props) {
+		super.enter(props);
+		this.game.music.stop();
+	}
+
+	/**
 	 * @param {number} _dt Elapsed seconds.
 	 * @returns {void}
 	 */
 	update(_dt) {
-		if (this.game.input.isKeyPressed(Input.KEYS.ENTER)) {
-			this.game.stateMachine.change(StateName.TitleScreen);
+		const { input, sounds, stateMachine } = this.game;
+
+		if (input.isKeyPressed(Input.KEYS.ENTER)) {
+			sounds.play(SoundName.MenuSelect);
+			stateMachine.change(StateName.TitleScreen);
 		}
 	}
 
@@ -24,15 +36,20 @@ export default class GameOverState extends State {
 	 * @returns {void}
 	 */
 	render(context) {
-		context.fillStyle = "white";
+		context.save();
+		context.fillStyle = "black";
+		context.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
 		context.textAlign = "center";
-		context.font = "40px sans-serif";
-		context.fillText("Game Over", CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2);
-		context.font = "16px sans-serif";
+		context.fillStyle = "#b3261e";
+		context.font = `56px ${FontName.Title}`;
+		context.fillText("The ghosts got you", CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2);
+		context.fillStyle = "#f5e663";
+		context.font = `8px ${FontName.Hud}`;
 		context.fillText(
 			"Press Enter to return to the title",
 			CANVAS_WIDTH / 2,
 			CANVAS_HEIGHT - 40,
 		);
+		context.restore();
 	}
 }

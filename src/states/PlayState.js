@@ -1,7 +1,8 @@
 import Input from "@lib/Input.js";
 import State from "@lib/State.js";
+import { MusicTracks } from "@src/assets.js";
 import { CANVAS_HEIGHT, CANVAS_WIDTH, DEBUG_TOGGLE_KEY } from "@src/config.js";
-import { StateName } from "@src/enums.js";
+import { FontName, StateName } from "@src/enums.js";
 
 /**
  * Runs the game itself.
@@ -9,6 +10,15 @@ import { StateName } from "@src/enums.js";
  * @extends {State<unknown>}
  */
 export default class PlayState extends State {
+	/**
+	 * @param {unknown} props Transition data (unused).
+	 * @returns {void}
+	 */
+	enter(props) {
+		super.enter(props);
+		this.game.music.play(MusicTracks.Play);
+	}
+
 	/**
 	 * @param {number} _dt Elapsed seconds.
 	 * @returns {void}
@@ -20,9 +30,12 @@ export default class PlayState extends State {
 			debug.setVisible(!debug.isVisible);
 		}
 
-		// Placeholder until the game has a real way to end.
+		// Placeholders so every transition can be tested until the real
+		// win and loss conditions exist.
 		if (input.isKeyPressed(Input.KEYS.ENTER)) {
 			stateMachine.change(StateName.GameOver);
+		} else if (input.isKeyPressed(Input.KEYS.SPACE)) {
+			stateMachine.change(StateName.Win);
 		}
 	}
 
@@ -33,9 +46,9 @@ export default class PlayState extends State {
 	render(context) {
 		context.fillStyle = "white";
 		context.textAlign = "center";
-		context.font = "16px sans-serif";
+		context.font = `8px ${FontName.Hud}`;
 		context.fillText(
-			"Your game goes here. Press Enter to end.",
+			"Enter: lose   Space: win",
 			CANVAS_WIDTH / 2,
 			CANVAS_HEIGHT / 2,
 		);

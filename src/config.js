@@ -21,3 +21,17 @@ export const PLAYER_MAX_HEALTH = 3;
 // Seconds the player can't be hurt again after a hit, and how fast they blink.
 export const PLAYER_DAMAGE_COOLDOWN = 1.2;
 export const PLAYER_BLINK_INTERVAL = 0.1;
+
+// Flashlight tuning. Angles are in radians.
+export const FLASHLIGHT_RANGE = 120;
+// Half the cone's width: 0.44 rad is a cone about 50 degrees across.
+export const FLASHLIGHT_HALF_WIDTH = 0.44;
+// More rays give the cone a smoother edge.
+export const FLASHLIGHT_RAY_COUNT = 48;
+// How fast the beam turns toward where the player faces, in radians per second.
+export const FLASHLIGHT_TURN_SPEED = 9;
+// Radius of the faint glow that lets the player see their own sprite.
+export const SELF_GLOW_RADIUS = 22;
+
+// How dark the mansion is outside the beam: 1 is pitch black, 0 is no darkness.
+export const DARKNESS_OPACITY = 0.85;

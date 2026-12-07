@@ -73,7 +73,7 @@ export default class PlayState extends State {
 		map.update(dt);
 		player.update(dt);
 		camera.follow(player.center);
-		flashlight.update(dt, player);
+		flashlight.update(dt, player, map);
 		this.ambientSounds?.update(dt);
 
 		// Placeholders so every transition can be tested until the real

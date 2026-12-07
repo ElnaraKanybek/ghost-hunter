@@ -2,18 +2,27 @@ import {
 	FLASHLIGHT_HALF_WIDTH,
 	FLASHLIGHT_RANGE,
 	FLASHLIGHT_RAY_COUNT,
+	FLASHLIGHT_RAY_STEP,
 	FLASHLIGHT_TURN_SPEED,
 	FLICKER_DURATION,
 	FLICKER_MAX_GAP,
 	FLICKER_MIN_GAP,
+	WALL_GLOW_DEPTH,
 } from "@src/config.js";
 import { SoundName } from "@src/enums.js";
 import { randomBetween } from "@src/random.js";
+import TileMap from "./TileMap.js";
 
 /**
  * The player's flashlight. Each frame it turns toward the way the player is
  * facing and rebuilds `polygon`, the lit area, which the darkness overlay
  * cuts out. Every few seconds the bulb flickers.
+ *
+ * The cone stops at walls using the ray-casting idea from Red Blob Games:
+ * cast rays across the cone, stop each one at the first wall, and join the
+ * stopping points into a polygon.
+ *
+ * @see https://www.redblobgames.com/articles/visibility/
  */
 export default class Flashlight {
 	/** @type {Point[]} The lit area: the origin, then the end of each ray, in order. */
@@ -40,16 +49,17 @@ export default class Flashlight {
 	/**
 	 * @param {number} dt Elapsed seconds.
 	 * @param {Player} player Player holding the flashlight.
+	 * @param {TileMap} map Walls that stop the beam.
 	 * @returns {void}
 	 */
-	update(dt, player) {
+	update(dt, player, map) {
 		this.origin = player.center;
 		this.angle = turnToward(
 			this.angle,
 			player.aimAngle,
 			FLASHLIGHT_TURN_SPEED * dt,
 		);
-		this.polygon = this.buildPolygon();
+		this.polygon = this.buildPolygon(map);
 		this.updateFlicker(dt);
 	}
 
@@ -78,11 +88,12 @@ export default class Flashlight {
 	}
 
 	/**
-	 * Fans rays across the cone and joins their ends into a shape.
+	 * Fans rays across the cone and joins where they stop into a shape.
 	 *
+	 * @param {TileMap} map Walls that stop the rays.
 	 * @returns {Point[]} The lit area.
 	 */
-	buildPolygon() {
+	buildPolygon(map) {
 		const points = [this.origin];
 
 		for (let i = 0; i <= FLASHLIGHT_RAY_COUNT; i++) {
@@ -91,13 +102,43 @@ export default class Flashlight {
 				FLASHLIGHT_HALF_WIDTH +
 				(2 * FLASHLIGHT_HALF_WIDTH * i) / FLASHLIGHT_RAY_COUNT;
 
-			points.push({
-				x: this.origin.x + Math.cos(rayAngle) * this.range,
-				y: this.origin.y + Math.sin(rayAngle) * this.range,
-			});
+			points.push(this.castRay(rayAngle, map));
 		}
 
 		return points;
+	}
+
+	/**
+	 * Walks a ray out from the origin a few pixels at a time until it enters
+	 * a wall or reaches the beam's range. Furniture doesn't stop it.
+	 *
+	 * @param {number} rayAngle Direction of the ray, in radians.
+	 * @param {TileMap} map Walls that stop the ray.
+	 * @returns {Point} Where the ray stops.
+	 */
+	castRay(rayAngle, map) {
+		const directionX = Math.cos(rayAngle);
+		const directionY = Math.sin(rayAngle);
+		let distance = 0;
+
+		while (distance < this.range) {
+			const x = this.origin.x + directionX * distance;
+			const y = this.origin.y + directionY * distance;
+
+			if (map.blocksLight(x, y)) {
+				distance += WALL_GLOW_DEPTH;
+				break;
+			}
+
+			distance += FLASHLIGHT_RAY_STEP;
+		}
+
+		distance = Math.min(distance, this.range);
+
+		return {
+			x: this.origin.x + directionX * distance,
+			y: this.origin.y + directionY * distance,
+		};
 	}
 }
 

@@ -30,6 +30,11 @@ export const FLASHLIGHT_HALF_WIDTH = 0.44;
 export const FLASHLIGHT_RAY_COUNT = 48;
 // How fast the beam turns toward where the player faces, in radians per second.
 export const FLASHLIGHT_TURN_SPEED = 9;
+// Pixels a ray moves forward between wall checks.
+export const FLASHLIGHT_RAY_STEP = 2;
+// Pixels a ray keeps going into a wall after hitting it, so the wall's edge
+// is lit. Less than the thinnest wall, so light never leaks through.
+export const WALL_GLOW_DEPTH = 6;
 // Radius of the faint glow that lets the player see their own sprite.
 export const SELF_GLOW_RADIUS = 22;
 
@@ -47,4 +52,4 @@ export const FLICKER_MIN_GAP = 4;
 export const FLICKER_MAX_GAP = 10;
 export const FLICKER_DURATION = 0.3;
 // How far a candle's light reaches, in pixels.
-export const CANDLE_GLOW_RADIUS = 40;
+export const CANDLE_GLOW_RADIUS = 20;

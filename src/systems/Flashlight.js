@@ -3,24 +3,38 @@ import {
 	FLASHLIGHT_RANGE,
 	FLASHLIGHT_RAY_COUNT,
 	FLASHLIGHT_TURN_SPEED,
+	FLICKER_DURATION,
+	FLICKER_MAX_GAP,
+	FLICKER_MIN_GAP,
 } from "@src/config.js";
+import { SoundName } from "@src/enums.js";
+import { randomBetween } from "@src/random.js";
 
 /**
  * The player's flashlight. Each frame it turns toward the way the player is
  * facing and rebuilds `polygon`, the lit area, which the darkness overlay
- * cuts out.
+ * cuts out. Every few seconds the bulb flickers.
  */
 export default class Flashlight {
 	/** @type {Point[]} The lit area: the origin, then the end of each ray, in order. */
 	polygon = [];
 
+	/** Beam brightness from 0 to 1. It drops at random during a flicker. */
+	intensity = 1;
+
+	/** Seconds left in the current flicker; 0 means not flickering. */
+	flickerTimer = 0;
+
 	/**
 	 * @param {Player} player Player holding the flashlight.
+	 * @param {GameServices} services Game services, for the flicker sound.
 	 */
-	constructor(player) {
+	constructor(player, services) {
 		this.angle = player.aimAngle;
 		this.origin = player.center;
 		this.range = FLASHLIGHT_RANGE;
+		this.sounds = services.sounds;
+		this.nextFlicker = randomBetween(FLICKER_MIN_GAP, FLICKER_MAX_GAP);
 	}
 
 	/**
@@ -36,6 +50,31 @@ export default class Flashlight {
 			FLASHLIGHT_TURN_SPEED * dt,
 		);
 		this.polygon = this.buildPolygon();
+		this.updateFlicker(dt);
+	}
+
+	/**
+	 * Every few seconds the bulb stutters: for FLICKER_DURATION the
+	 * brightness jumps around every frame, then goes back to full. It only
+	 * changes how bright the beam looks, never what it can light up.
+	 *
+	 * @param {number} dt Elapsed seconds.
+	 * @returns {void}
+	 */
+	updateFlicker(dt) {
+		if (this.flickerTimer > 0) {
+			this.flickerTimer -= dt;
+			this.intensity = this.flickerTimer > 0 ? randomBetween(0.25, 0.8) : 1;
+			return;
+		}
+
+		this.nextFlicker -= dt;
+
+		if (this.nextFlicker <= 0) {
+			this.flickerTimer = FLICKER_DURATION;
+			this.nextFlicker = randomBetween(FLICKER_MIN_GAP, FLICKER_MAX_GAP);
+			this.sounds.play(SoundName.FlashlightFlicker);
+		}
 	}
 
 	/**

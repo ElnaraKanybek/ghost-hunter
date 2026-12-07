@@ -35,3 +35,16 @@ export const SELF_GLOW_RADIUS = 22;
 
 // How dark the mansion is outside the beam: 1 is pitch black, 0 is no darkness.
 export const DARKNESS_OPACITY = 0.85;
+
+// Atmosphere.
+// Seconds between footsteps while walking.
+export const FOOTSTEP_INTERVAL = 0.36;
+// Shortest and longest wait, in seconds, between haunted-house noises.
+export const AMBIENT_MIN_GAP = 8;
+export const AMBIENT_MAX_GAP = 20;
+// Shortest and longest wait between flashlight flickers, and how long one lasts.
+export const FLICKER_MIN_GAP = 4;
+export const FLICKER_MAX_GAP = 10;
+export const FLICKER_DURATION = 0.3;
+// How far a candle's light reaches, in pixels.
+export const CANDLE_GLOW_RADIUS = 40;

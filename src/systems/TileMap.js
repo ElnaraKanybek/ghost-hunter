@@ -59,6 +59,9 @@ export default class TileMap {
 	/** @type {Prop[]} Furniture, sorted top to bottom so lower ones draw in front. */
 	floorProps = [];
 
+	/** @type {Point[]} Where every candle flame and the fire are, in pixels. */
+	lights = [];
+
 	/** @type {Point} Top-left of the player's starting tile, in pixels. */
 	playerStart;
 
@@ -119,6 +122,16 @@ export default class TileMap {
 		}
 
 		this.floorProps.sort((a, b) => a.sortY - b.sortY);
+		// Candles and the fireplace give light.
+		this.lights = [
+			...[...this.wallProps, ...this.floorProps]
+				.filter((prop) => prop.isLight)
+				.map((prop) => prop.lightPoint),
+			...this.animatedTiles.map(({ col, row }) => ({
+				x: (col + 0.5) * TILE_SIZE,
+				y: (row + 0.5) * TILE_SIZE,
+			})),
+		];
 	}
 
 	/**

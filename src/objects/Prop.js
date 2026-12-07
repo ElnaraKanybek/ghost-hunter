@@ -32,6 +32,12 @@ export default class Prop {
 
 		this.isOnWall = definition.kind === WALL_KIND;
 
+		// Gravewood's only animated props are the lit candelabra and sconce.
+		this.isLight = definition.anim !== undefined;
+
+		/** Where the flames are: the top middle of the prop, in pixels. */
+		this.lightPoint = { x: this.x + width / 2, y: this.y + 4 };
+
 		if (definition.collision) {
 			const [x, y, w, h] = definition.collision;
 			this.hitbox = { x: this.x + x, y: this.y + y, width: w, height: h };

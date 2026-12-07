@@ -5,6 +5,7 @@ import { DEBUG_TOGGLE_KEY } from "@src/config.js";
 import Player from "@src/entities/Player.js";
 import { StateName } from "@src/enums.js";
 import { MANSION } from "@src/levels.js";
+import AmbientSounds from "@src/systems/AmbientSounds.js";
 import Camera from "@src/systems/Camera.js";
 import DarknessRenderer from "@src/systems/DarknessRenderer.js";
 import Flashlight from "@src/systems/Flashlight.js";
@@ -32,6 +33,9 @@ export default class PlayState extends State {
 	/** @type {DarknessRenderer | undefined} */
 	darkness;
 
+	/** @type {AmbientSounds | undefined} */
+	ambientSounds;
+
 	/**
 	 * Builds a fresh mansion every time a game starts.
 	 *
@@ -44,8 +48,9 @@ export default class PlayState extends State {
 		this.camera = new Camera(this.map.width, this.map.height);
 		this.player = new Player(this.game, this.map, this.map.playerStart);
 		this.camera.follow(this.player.center);
-		this.flashlight = new Flashlight(this.player);
+		this.flashlight = new Flashlight(this.player, this.game);
 		this.darkness = new DarknessRenderer(this.map.width, this.map.height);
+		this.ambientSounds = new AmbientSounds(this.game);
 		this.game.music.play(MusicTracks.Play);
 	}
 
@@ -69,6 +74,7 @@ export default class PlayState extends State {
 		player.update(dt);
 		camera.follow(player.center);
 		flashlight.update(dt, player);
+		this.ambientSounds?.update(dt);
 
 		// Placeholders so every transition can be tested until the real
 		// win and loss conditions exist.
@@ -104,7 +110,7 @@ export default class PlayState extends State {
 		}
 
 		// Everything above is hidden unless the beam is on it.
-		darkness.render(context, flashlight);
+		darkness.render(context, flashlight, map.lights);
 
 		if (this.game.debug.isVisible) {
 			player.renderHurtbox(context, "rgba(0, 255, 0, 0.5)");

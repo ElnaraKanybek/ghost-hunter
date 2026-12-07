@@ -1,8 +1,13 @@
-import { DARKNESS_OPACITY, SELF_GLOW_RADIUS } from "@src/config.js";
+import {
+	CANDLE_GLOW_RADIUS,
+	DARKNESS_OPACITY,
+	SELF_GLOW_RADIUS,
+} from "@src/config.js";
 import Flashlight from "./Flashlight.js";
 
 /**
- * Covers the mansion in black, except where the flashlight shines.
+ * Covers the mansion in darkness, except where the flashlight shines and
+ * around candles, which also add a warm orange tint.
  *
  * It draws on its own off-screen canvas, the size of the whole map: fill it
  * black, then draw the cone with globalCompositeOperation "destination-out",
@@ -37,11 +42,13 @@ export default class DarknessRenderer {
 	 *
 	 * @param {CanvasRenderingContext2D} context The game's rendering context.
 	 * @param {Flashlight} flashlight Flashlight whose cone is cut out.
+	 * @param {Point[]} lights Candle flames that glow through the darkness.
 	 * @returns {void}
 	 */
-	render(context, flashlight) {
+	render(context, flashlight, lights) {
 		const darkness = this.context;
-		const { origin, polygon, range } = flashlight;
+		const { origin, polygon, range, intensity } = flashlight;
+		const seconds = performance.now() / 1000;
 
 		darkness.globalCompositeOperation = "source-over";
 		// Start each frame from a clear canvas, or the darkness from earlier
@@ -63,34 +70,81 @@ export default class DarknessRenderer {
 			origin.y,
 			range,
 		);
-		beam.addColorStop(0, "rgba(0, 0, 0, 1)");
-		beam.addColorStop(0.7, "rgba(0, 0, 0, 0.85)");
+		beam.addColorStop(0, `rgba(0, 0, 0, ${intensity})`);
+		beam.addColorStop(0.7, `rgba(0, 0, 0, ${0.85 * intensity})`);
 		beam.addColorStop(1, "rgba(0, 0, 0, 0)");
 		darkness.fillStyle = beam;
 		fillPolygon(darkness, polygon);
 
 		// A faint glow around the player, so they can always see themselves.
-		const glow = darkness.createRadialGradient(
-			origin.x,
-			origin.y,
-			0,
-			origin.x,
-			origin.y,
-			SELF_GLOW_RADIUS,
-		);
-		glow.addColorStop(0, "rgba(0, 0, 0, 0.6)");
-		glow.addColorStop(1, "rgba(0, 0, 0, 0)");
-		darkness.fillStyle = glow;
-		darkness.fillRect(
-			origin.x - SELF_GLOW_RADIUS,
-			origin.y - SELF_GLOW_RADIUS,
-			SELF_GLOW_RADIUS * 2,
-			SELF_GLOW_RADIUS * 2,
-		);
+		eraseCircle(darkness, origin, SELF_GLOW_RADIUS, 0.6);
+
+		// Each candle erases a soft circle. Its size wobbles a little, at a
+		// different pace per candle, so the flames look alive.
+		lights.forEach((light, index) => {
+			const radius =
+				CANDLE_GLOW_RADIUS * (1 + 0.08 * Math.sin(seconds * 6 + index * 1.7));
+			eraseCircle(darkness, light, radius, 0.7);
+		});
 
 		darkness.globalCompositeOperation = "source-over";
 		context.drawImage(this.canvas, 0, 0);
+
+		// Erasing darkness only shows the room's real colours, so the candles
+		// also add a faint orange light on top with "lighter" (colours add up).
+		context.save();
+		context.globalCompositeOperation = "lighter";
+		for (const light of lights) {
+			const warmth = context.createRadialGradient(
+				light.x,
+				light.y,
+				0,
+				light.x,
+				light.y,
+				CANDLE_GLOW_RADIUS,
+			);
+			warmth.addColorStop(0, "rgba(255, 150, 60, 0.18)");
+			warmth.addColorStop(1, "rgba(255, 150, 60, 0)");
+			context.fillStyle = warmth;
+			context.fillRect(
+				light.x - CANDLE_GLOW_RADIUS,
+				light.y - CANDLE_GLOW_RADIUS,
+				CANDLE_GLOW_RADIUS * 2,
+				CANDLE_GLOW_RADIUS * 2,
+			);
+		}
+		context.restore();
 	}
+}
+
+/**
+ * Erases a soft circle from the darkness: strongest in the middle, fading
+ * to nothing at the edge. Call it while the context is in "destination-out".
+ *
+ * @param {CanvasRenderingContext2D} context Darkness context.
+ * @param {Point} center Middle of the circle.
+ * @param {number} radius Radius in pixels.
+ * @param {number} strength How much darkness the middle loses, from 0 to 1.
+ * @returns {void}
+ */
+function eraseCircle(context, center, radius, strength) {
+	const glow = context.createRadialGradient(
+		center.x,
+		center.y,
+		0,
+		center.x,
+		center.y,
+		radius,
+	);
+	glow.addColorStop(0, `rgba(0, 0, 0, ${strength})`);
+	glow.addColorStop(1, "rgba(0, 0, 0, 0)");
+	context.fillStyle = glow;
+	context.fillRect(
+		center.x - radius,
+		center.y - radius,
+		radius * 2,
+		radius * 2,
+	);
 }
 
 /**

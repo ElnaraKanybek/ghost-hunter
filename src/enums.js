@@ -46,6 +46,12 @@ export const SoundName = {
 	MenuSelect: "menu-select",
 	Capture: "capture",
 	PlayerHurt: "player-hurt",
+	FlashlightFlicker: "flashlight-flicker",
+	FloorCreak1: "floor-creak-1",
+	FloorCreak2: "floor-creak-2",
+	FloorCreak3: "floor-creak-3",
+	DistantDoorClose: "distant-door-close",
+	DistantDoorOpen: "distant-door-open",
 };
 
 /**

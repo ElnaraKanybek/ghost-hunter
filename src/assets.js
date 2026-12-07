@@ -6,6 +6,7 @@ import { FontName, ImageName, SoundName } from "./enums.js";
 const GRAVEWOOD = "./assets/images/GravewoodManor_Lite/PNG/16";
 const PLAYER = "./assets/images/Apocalypse Character Pack/Player";
 const RPG_AUDIO = "./assets/sounds/kenney_rpg-audio/Audio";
+const SCI_FI_AUDIO = "./assets/sounds/kenney_sci-fi-sounds/Audio";
 
 /**
  * Font assets loaded during game initialization.
@@ -127,21 +128,39 @@ export const imageDefinitions = [
 	},
 ];
 
+/** The 10 footstep recordings. One is picked at random for each step. */
+export const FOOTSTEP_SOUNDS = Array.from(
+	{ length: 10 },
+	(_, index) => `footstep-${index}`,
+);
+
+/** The noises the mansion makes now and then while you play. */
+export const AMBIENT_SOUNDS = [
+	SoundName.FloorCreak1,
+	SoundName.FloorCreak2,
+	SoundName.FloorCreak3,
+	SoundName.DistantDoorClose,
+	SoundName.DistantDoorOpen,
+];
+
 /**
  * Sound assets loaded during game initialization.
  *
  * @type {readonly SoundDefinition[]}
  */
 export const soundDefinitions = [
+	// The two music files aren't equally loud: the title track measures
+	// -19.9 LUFS and creepyloop-v2 -21.3 LUFS (creepyloop.ogg was -27.9, much
+	// too quiet). The play loop gets a little more volume so both sound the same.
 	{
 		name: SoundName.TitleMusic,
 		path: "./assets/sounds/Ambient Horror Track 01/ambient_horror_track01.ogg",
-		volume: 0.5,
+		volume: 0.4,
 	},
 	{
 		name: SoundName.PlayMusic,
-		path: "./assets/sounds/Creepy_Ambient_Loop/creepyloop.ogg",
-		volume: 0.4,
+		path: "./assets/sounds/Creepy_Ambient_Loop/creepyloop-v2.ogg",
+		volume: 0.45,
 	},
 	{ name: SoundName.MenuMove, path: `${RPG_AUDIO}/bookFlip1.ogg`, volume: 0.6 },
 	{
@@ -155,6 +174,45 @@ export const soundDefinitions = [
 		path: `${RPG_AUDIO}/doorClose_4.ogg`,
 		volume: 0.8,
 	},
+	// A short electric buzz for the dying bulb. The file is much louder than
+	// the music (-11 vs -21 LUFS), so it plays quietly.
+	{
+		name: SoundName.FlashlightFlicker,
+		path: `${SCI_FI_AUDIO}/forceField_000.ogg`,
+		volume: 0.2,
+	},
+	// Haunted-house noises. The doors are quiet so they sound far away.
+	{
+		name: SoundName.FloorCreak1,
+		path: `${RPG_AUDIO}/creak1.ogg`,
+		volume: 0.35,
+	},
+	{
+		name: SoundName.FloorCreak2,
+		path: `${RPG_AUDIO}/creak2.ogg`,
+		volume: 0.35,
+	},
+	{
+		name: SoundName.FloorCreak3,
+		path: `${RPG_AUDIO}/creak3.ogg`,
+		volume: 0.35,
+	},
+	{
+		name: SoundName.DistantDoorClose,
+		path: `${RPG_AUDIO}/doorClose_2.ogg`,
+		volume: 0.18,
+	},
+	{
+		name: SoundName.DistantDoorOpen,
+		path: `${RPG_AUDIO}/doorOpen_1.ogg`,
+		volume: 0.15,
+	},
+	// footstep00.ogg to footstep09.ogg, named footstep-0 to footstep-9.
+	...FOOTSTEP_SOUNDS.map((name, index) => ({
+		name,
+		path: `${RPG_AUDIO}/footstep0${index}.ogg`,
+		volume: 0.25,
+	})),
 ];
 
 /**

@@ -53,3 +53,13 @@ export const FLICKER_MAX_GAP = 10;
 export const FLICKER_DURATION = 0.3;
 // How far a candle's light reaches, in pixels.
 export const CANDLE_GLOW_RADIUS = 20;
+
+// Ghost tuning.
+export const GHOST_SPEED = 22;
+// Shortest and longest time, in seconds, a ghost drifts before turning.
+export const GHOST_MIN_TURN_TIME = 1.5;
+export const GHOST_MAX_TURN_TIME = 3;
+// How fast a ghost fades in when the beam finds it, and out when it leaves,
+// in full fades per second.
+export const GHOST_FADE_IN_SPEED = 6;
+export const GHOST_FADE_OUT_SPEED = 3;

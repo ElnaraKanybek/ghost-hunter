@@ -88,6 +88,17 @@ export default class Flashlight {
 	}
 
 	/**
+	 * Returns whether a point is lit. The polygon already stops at walls, so
+	 * a ghost behind a wall is never lit, with no extra line-of-sight check.
+	 *
+	 * @param {Point} point Point to test, like a ghost's centre.
+	 * @returns {boolean} Whether the beam covers it.
+	 */
+	isLit(point) {
+		return isPointInPolygon(point, this.polygon);
+	}
+
+	/**
 	 * Fans rays across the cone and joins where they stop into a shape.
 	 *
 	 * @param {TileMap} map Walls that stop the rays.
@@ -140,6 +151,36 @@ export default class Flashlight {
 			y: this.origin.y + directionY * distance,
 		};
 	}
+}
+
+/**
+ * Returns whether a point is inside a polygon, using the even-odd rule: draw
+ * a line from the point out to the right and count how many edges it
+ * crosses. An odd count means the point is inside.
+ *
+ * @param {Point} point Point to test.
+ * @param {Point[]} polygon Corners, in order.
+ * @returns {boolean} Whether the point is inside.
+ */
+function isPointInPolygon(point, polygon) {
+	let isInside = false;
+
+	for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+		const a = polygon[i];
+		const b = polygon[j];
+
+		// Does edge a-b cross the point's height, and is the crossing to its right?
+		const crossesHeight = a.y > point.y !== b.y > point.y;
+
+		if (
+			crossesHeight &&
+			point.x < ((b.x - a.x) * (point.y - a.y)) / (b.y - a.y) + a.x
+		) {
+			isInside = !isInside;
+		}
+	}
+
+	return isInside;
 }
 
 /**

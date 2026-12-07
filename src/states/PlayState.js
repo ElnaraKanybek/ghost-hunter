@@ -2,6 +2,7 @@ import Input from "@lib/Input.js";
 import State from "@lib/State.js";
 import { MusicTracks } from "@src/assets.js";
 import { DEBUG_TOGGLE_KEY } from "@src/config.js";
+import Ghost from "@src/entities/Ghost.js";
 import Player from "@src/entities/Player.js";
 import { StateName } from "@src/enums.js";
 import { MANSION } from "@src/levels.js";
@@ -36,6 +37,9 @@ export default class PlayState extends State {
 	/** @type {AmbientSounds | undefined} */
 	ambientSounds;
 
+	/** @type {Ghost[]} */
+	ghosts = [];
+
 	/**
 	 * Builds a fresh mansion every time a game starts.
 	 *
@@ -44,13 +48,19 @@ export default class PlayState extends State {
 	 */
 	enter(props) {
 		super.enter(props);
-		this.map = new TileMap(MANSION, this.game.images);
-		this.camera = new Camera(this.map.width, this.map.height);
-		this.player = new Player(this.game, this.map, this.map.playerStart);
-		this.camera.follow(this.player.center);
-		this.flashlight = new Flashlight(this.player, this.game);
-		this.darkness = new DarknessRenderer(this.map.width, this.map.height);
+		const map = new TileMap(MANSION, this.game.images);
+		const player = new Player(this.game, map, map.playerStart);
+
+		this.map = map;
+		this.player = player;
+		this.camera = new Camera(map.width, map.height);
+		this.camera.follow(player.center);
+		this.flashlight = new Flashlight(player, this.game);
+		this.darkness = new DarknessRenderer(map.width, map.height);
 		this.ambientSounds = new AmbientSounds(this.game);
+		this.ghosts = map.ghostStarts.map(
+			(tile) => new Ghost(this.game, map, tile),
+		);
 		this.game.music.play(MusicTracks.Play);
 	}
 
@@ -76,6 +86,12 @@ export default class PlayState extends State {
 		flashlight.update(dt, player, map);
 		this.ambientSounds?.update(dt);
 
+		for (const ghost of this.ghosts) {
+			// isLit is set before update() so the ghost reacts to this frame's beam.
+			ghost.isLit = flashlight.isLit(ghost.center);
+			ghost.update(dt);
+		}
+
 		// Placeholders so every transition can be tested until the real
 		// win and loss conditions exist.
 		if (input.isKeyPressed(Input.KEYS.ENTER)) {
@@ -100,20 +116,27 @@ export default class PlayState extends State {
 		camera.apply(context);
 		map.render(context, camera);
 
-		// Furniture and the player are drawn from top to bottom by where they
-		// touch the floor, so the player can walk behind a sofa or in front of it.
-		const drawables = [...map.floorProps, player].sort(
+		// Furniture, ghosts and the player are drawn from top to bottom by where
+		// they touch the floor, so the player can walk behind a sofa.
+		const drawables = [...map.floorProps, ...this.ghosts, player].sort(
 			(a, b) => a.sortY - b.sortY,
 		);
 		for (const drawable of drawables) {
 			drawable.render(context);
 		}
 
-		// Everything above is hidden unless the beam is on it.
+		// Everything above is dimmed unless the beam is on it.
 		darkness.render(context, flashlight, map.lights);
 
 		if (this.game.debug.isVisible) {
 			player.renderHurtbox(context, "rgba(0, 255, 0, 0.5)");
+			for (const ghost of this.ghosts) {
+				// Red when the beam is on it, blue when not, even if invisible.
+				ghost.renderHurtbox(
+					context,
+					ghost.isLit ? "rgba(255, 0, 0, 0.5)" : "rgba(0, 120, 255, 0.5)",
+				);
+			}
 		}
 
 		context.restore();

@@ -3,11 +3,11 @@ import Particle from "@lib/Particle.js";
 import ParticleSystem from "@lib/ParticleSystem.js";
 import State from "@lib/State.js";
 import Vector from "@lib/Vector.js";
-import { GHOST_STRUGGLE_SOUNDS, MusicTracks } from "@src/assets.js";
+import { GHOST_CRY_SOUNDS, MusicTracks } from "@src/assets.js";
 import {
 	CAPTURE_PARTICLES,
 	DEBUG_TOGGLE_KEY,
-	GHOST_STRUGGLE_INTERVAL,
+	GHOST_CRY_COOLDOWN,
 } from "@src/config.js";
 import Ghost from "@src/entities/Ghost.js";
 import Player from "@src/entities/Player.js";
@@ -61,8 +61,8 @@ export default class PlayState extends State {
 	totalGhosts = 0;
 	capturedGhosts = 0;
 
-	/** Seconds until the next struggle sound. */
-	struggleTimer = 0;
+	/** Seconds until a ghost may cry out again. */
+	cryCooldown = 0;
 
 	/**
 	 * Builds a fresh mansion every time a game starts.
@@ -87,7 +87,7 @@ export default class PlayState extends State {
 		);
 		this.totalGhosts = this.ghosts.length;
 		this.capturedGhosts = 0;
-		this.struggleTimer = 0;
+		this.cryCooldown = 0;
 		this.particles = new ParticleSystem();
 		this.game.music.play(MusicTracks.Play);
 	}
@@ -114,10 +114,20 @@ export default class PlayState extends State {
 		flashlight.update(dt, player, map);
 		this.ambientSounds?.update(dt);
 
+		this.cryCooldown = Math.max(0, this.cryCooldown - dt);
+
 		for (const ghost of this.ghosts) {
+			const wasLit = ghost.isLit;
+
 			// isLit is set before update() so capture uses this frame's beam.
 			ghost.isLit = flashlight.isLit(ghost.center);
 			ghost.update(dt);
+
+			// The ghost cries out the moment the beam catches it.
+			if (ghost.isLit && !wasLit && this.cryCooldown === 0) {
+				this.game.sounds.play(pickRandom(GHOST_CRY_SOUNDS));
+				this.cryCooldown = GHOST_CRY_COOLDOWN;
+			}
 
 			if (ghost.isCaptured) {
 				this.captureGhost(ghost);
@@ -127,7 +137,6 @@ export default class PlayState extends State {
 		// Removing ghosts inside the loop above would skip the next one.
 		this.ghosts = this.ghosts.filter((ghost) => !ghost.isCaptured);
 		this.particles.update(dt);
-		this.updateStruggleSound(dt);
 
 		// Placeholders so every transition can be tested until the real
 		// win and loss conditions exist.
@@ -149,8 +158,7 @@ export default class PlayState extends State {
 		const { x, y } = ghost.center;
 
 		this.capturedGhosts++;
-		this.game.sounds.play(SoundName.CaptureWhoosh);
-		this.game.sounds.play(SoundName.CaptureLatch);
+		this.game.sounds.play(SoundName.GhostVanish);
 
 		// Spread evenly around a circle so it reads as a "pop", each at a
 		// random speed.
@@ -168,29 +176,6 @@ export default class PlayState extends State {
 					radius: 1.5,
 				}),
 			);
-		}
-	}
-
-	/**
-	 * While any ghost is held in the beam, its sheet rustles and flaps: a
-	 * random cloth sound every GHOST_STRUGGLE_INTERVAL.
-	 *
-	 * @param {number} dt Elapsed seconds.
-	 * @returns {void}
-	 */
-	updateStruggleSound(dt) {
-		const isCapturing = this.ghosts.some((ghost) => ghost.isLit);
-
-		if (!isCapturing) {
-			// Rustle right away the next time the beam finds a ghost.
-			this.struggleTimer = 0;
-			return;
-		}
-
-		this.struggleTimer -= dt;
-		if (this.struggleTimer <= 0) {
-			this.game.sounds.play(pickRandom(GHOST_STRUGGLE_SOUNDS));
-			this.struggleTimer = GHOST_STRUGGLE_INTERVAL;
 		}
 	}
 

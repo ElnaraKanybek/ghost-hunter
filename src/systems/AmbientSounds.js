@@ -1,10 +1,16 @@
-import { AMBIENT_SOUNDS } from "@src/assets.js";
-import { AMBIENT_MAX_GAP, AMBIENT_MIN_GAP } from "@src/config.js";
+import { AMBIENT_SOUNDS, GHOST_MOAN_SOUNDS } from "@src/assets.js";
+import {
+	AMBIENT_MAX_GAP,
+	AMBIENT_MIN_GAP,
+	MOAN_MAX_GAP,
+	MOAN_MIN_GAP,
+} from "@src/config.js";
 import { pickRandom, randomBetween } from "@src/random.js";
 
 /**
- * Makes the mansion creak and its doors open and close in the distance,
- * every few seconds at random. PlayState owns it, so it is quiet on the
+ * Makes the mansion creak, its doors open and close, and ghosts moan in the
+ * distance, every few seconds at random. Creaks and moans have their own
+ * timers, so they can overlap. PlayState owns it, so it is quiet on the
  * title and end screens.
  */
 export default class AmbientSounds {
@@ -14,6 +20,7 @@ export default class AmbientSounds {
 	constructor(services) {
 		this.sounds = services.sounds;
 		this.timer = randomBetween(AMBIENT_MIN_GAP, AMBIENT_MAX_GAP);
+		this.moanTimer = randomBetween(MOAN_MIN_GAP / 2, MOAN_MAX_GAP / 2);
 	}
 
 	/**
@@ -26,6 +33,13 @@ export default class AmbientSounds {
 		if (this.timer <= 0) {
 			this.sounds.play(pickRandom(AMBIENT_SOUNDS));
 			this.timer = randomBetween(AMBIENT_MIN_GAP, AMBIENT_MAX_GAP);
+		}
+
+		this.moanTimer -= dt;
+
+		if (this.moanTimer <= 0) {
+			this.sounds.play(pickRandom(GHOST_MOAN_SOUNDS));
+			this.moanTimer = randomBetween(MOAN_MIN_GAP, MOAN_MAX_GAP);
 		}
 	}
 }

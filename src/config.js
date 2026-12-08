@@ -47,6 +47,9 @@ export const FOOTSTEP_INTERVAL = 0.36;
 // Shortest and longest wait, in seconds, between haunted-house noises.
 export const AMBIENT_MIN_GAP = 8;
 export const AMBIENT_MAX_GAP = 20;
+// Shortest and longest wait, in seconds, between distant ghost moans.
+export const MOAN_MIN_GAP = 10;
+export const MOAN_MAX_GAP = 22;
 // Shortest and longest wait between flashlight flickers, and how long one lasts.
 export const FLICKER_MIN_GAP = 4;
 export const FLICKER_MAX_GAP = 10;
@@ -70,7 +73,8 @@ export const CAPTURE_TIME = 4;
 // How fast capture progress drains once the beam slips off, as a fraction of
 // the fill speed. Below 1, so a moment off the ghost doesn't reset it.
 export const CAPTURE_DECAY = 0.5;
-// Seconds between sheet-rustle sounds while a ghost struggles in the beam.
-export const GHOST_STRUGGLE_INTERVAL = 0.45;
+// Shortest wait, in seconds, between two ghost cries, so they never overlap
+// (each clip is 3-5 s long).
+export const GHOST_CRY_COOLDOWN = 4;
 // How many particles burst out of a captured ghost.
 export const CAPTURE_PARTICLES = 24;

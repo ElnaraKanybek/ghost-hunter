@@ -137,6 +137,9 @@ The health hearts sit in the top left and the ghost counter in the top right, so
 - Title music: [Ambient Horror Track 01](https://opengameart.org/content/ambient-horror-track-01) by Cleyton Kauffman, licensed CC0.
 - UI sounds: [Interface Sounds](https://kenney.nl/assets/interface-sounds) by Kenney, licensed CC0.
 - Footsteps and other gameplay sounds: [RPG Audio](https://kenney.nl/assets/rpg-audio), [Impact Sounds](https://kenney.nl/assets/impact-sounds) and [Sci-Fi Sounds](https://kenney.nl/assets/sci-fi-sounds) by Kenney, licensed CC0.
+- Ghost moans: [Ghost Monster Voice Moaning & Growling](https://opengameart.org/content/ghost-monster-voice-moaning-growling) by qubodup, CC0.
+- Ghost cries: [Ghost Voice Pack](https://opengameart.org/content/ghost-voice-pack) by Sorth, CC0.
+- Ghost vanishing: [Ghost](https://opengameart.org/content/ghost) by Ogrebane, CC0.
 
 ## 📦 Code Packages
 

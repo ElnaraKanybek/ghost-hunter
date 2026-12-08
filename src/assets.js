@@ -7,6 +7,8 @@ const GRAVEWOOD = "./assets/images/GravewoodManor_Lite/PNG/16";
 const PLAYER = "./assets/images/Apocalypse Character Pack/Player";
 const RPG_AUDIO = "./assets/sounds/kenney_rpg-audio/Audio";
 const SCI_FI_AUDIO = "./assets/sounds/kenney_sci-fi-sounds/Audio";
+const GHOST_VOICES = "./assets/sounds/Ghost and Lich Voice Pack";
+const GHOST_MOANS = "./assets/sounds/qubodup-GhostMoans/mp3";
 
 /**
  * Font assets loaded during game initialization.
@@ -134,11 +136,21 @@ export const FOOTSTEP_SOUNDS = Array.from(
 	(_, index) => `footstep-${index}`,
 );
 
-/** The sheet sounds of a ghost struggling in the beam. One plays at random. */
-export const GHOST_STRUGGLE_SOUNDS = [
-	SoundName.GhostStruggle1,
-	SoundName.GhostStruggle2,
-	SoundName.GhostStruggle3,
+/** A ghost's cries when the beam catches it. One plays at random. */
+export const GHOST_CRY_SOUNDS = [
+	SoundName.GhostCry1,
+	SoundName.GhostCry2,
+	SoundName.GhostCry3,
+	SoundName.GhostCry4,
+];
+
+/** Ghosts moaning in the distance while you play. One plays at random. */
+export const GHOST_MOAN_SOUNDS = [
+	SoundName.GhostMoan1,
+	SoundName.GhostMoan2,
+	SoundName.GhostMoan3,
+	SoundName.GhostMoan4,
+	SoundName.GhostMoan5,
 ];
 
 /** The noises the mansion makes now and then while you play. */
@@ -175,16 +187,12 @@ export const soundDefinitions = [
 		path: `${RPG_AUDIO}/metalClick.ogg`,
 		volume: 0.7,
 	},
-	// A captured ghost's sheet whooshes into the trap, which snaps shut.
+	// A captured ghost's dying wail (Ogrebane, "Ghost"). A loud file
+	// (-11.7 LUFS), so it plays quietly.
 	{
-		name: SoundName.CaptureWhoosh,
-		path: `${RPG_AUDIO}/cloth4.ogg`,
-		volume: 0.8,
-	},
-	{
-		name: SoundName.CaptureLatch,
-		path: `${RPG_AUDIO}/metalLatch.ogg`,
-		volume: 0.7,
+		name: SoundName.GhostVanish,
+		path: "./assets/sounds/ghost.wav",
+		volume: 0.35,
 	},
 	{
 		name: SoundName.PlayerHurt,
@@ -198,22 +206,21 @@ export const soundDefinitions = [
 		path: `${SCI_FI_AUDIO}/forceField_000.ogg`,
 		volume: 0.2,
 	},
-	// A ghost's sheet rustling and flapping while it struggles in the beam.
-	{
-		name: SoundName.GhostStruggle1,
-		path: `${RPG_AUDIO}/cloth1.ogg`,
-		volume: 0.5,
-	},
-	{
-		name: SoundName.GhostStruggle2,
-		path: `${RPG_AUDIO}/cloth2.ogg`,
-		volume: 0.6,
-	},
-	{
-		name: SoundName.GhostStruggle3,
-		path: `${RPG_AUDIO}/cloth3.ogg`,
-		volume: 0.6,
-	},
+	// A ghost crying out when the beam catches it (Ghost and Lich Voice Pack).
+	// These 4 clips are the ones that rise and fall like a cry; the pack's
+	// clips are only numbered, so I picked them by their volume shape.
+	...[1, 2, 5, 11].map((clip, index) => ({
+		name: GHOST_CRY_SOUNDS[index],
+		path: `${GHOST_VOICES}/output (${clip}).wav`,
+		volume: 0.3,
+	})),
+	// Ghosts moaning somewhere in the mansion (qubodup, Ghost Moans). Quiet,
+	// so they sound far away.
+	...GHOST_MOAN_SOUNDS.map((name, index) => ({
+		name,
+		path: `${GHOST_MOANS}/qubodup-GhostMoan0${index + 1}.mp3`,
+		volume: 0.2,
+	})),
 	// Haunted-house noises. The doors are quiet so they sound far away.
 	{
 		name: SoundName.FloorCreak1,

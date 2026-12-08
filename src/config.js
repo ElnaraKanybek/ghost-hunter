@@ -21,3 +21,67 @@ export const PLAYER_MAX_HEALTH = 3;
 // Seconds the player can't be hurt again after a hit, and how fast they blink.
 export const PLAYER_DAMAGE_COOLDOWN = 1.2;
 export const PLAYER_BLINK_INTERVAL = 0.1;
+
+// Flashlight tuning. Angles are in radians.
+export const FLASHLIGHT_RANGE = 120;
+// Half the cone's width: 0.44 rad is a cone about 50 degrees across.
+export const FLASHLIGHT_HALF_WIDTH = 0.44;
+// More rays give the cone a smoother edge.
+export const FLASHLIGHT_RAY_COUNT = 48;
+// How fast the beam turns toward where the player faces, in radians per second.
+export const FLASHLIGHT_TURN_SPEED = 9;
+// Pixels a ray moves forward between wall checks.
+export const FLASHLIGHT_RAY_STEP = 2;
+// Pixels a ray keeps going into a wall after hitting it, so the wall's edge
+// is lit. Less than the thinnest wall, so light never leaks through.
+export const WALL_GLOW_DEPTH = 6;
+// Radius of the faint glow that lets the player see their own sprite.
+export const SELF_GLOW_RADIUS = 22;
+
+// How dark the mansion is outside the beam: 1 is pitch black, 0 is no darkness.
+export const DARKNESS_OPACITY = 0.85;
+
+// Atmosphere.
+// Seconds between footsteps while walking.
+export const FOOTSTEP_INTERVAL = 0.36;
+// Shortest and longest wait, in seconds, between haunted-house noises.
+export const AMBIENT_MIN_GAP = 8;
+export const AMBIENT_MAX_GAP = 20;
+// Shortest and longest wait, in seconds, between distant ghost moans.
+export const MOAN_MIN_GAP = 10;
+export const MOAN_MAX_GAP = 22;
+// Shortest and longest wait between flashlight flickers, and how long one lasts.
+export const FLICKER_MIN_GAP = 4;
+export const FLICKER_MAX_GAP = 10;
+export const FLICKER_DURATION = 0.3;
+// How far a candle's light reaches, in pixels.
+export const CANDLE_GLOW_RADIUS = 20;
+
+// Ghost tuning.
+export const GHOST_SPEED = 22;
+// Shortest and longest time, in seconds, a ghost drifts before turning.
+export const GHOST_MIN_TURN_TIME = 1.5;
+export const GHOST_MAX_TURN_TIME = 3;
+// How fast a ghost fades in when the beam finds it, and out when it leaves,
+// in full fades per second.
+export const GHOST_FADE_IN_SPEED = 6;
+export const GHOST_FADE_OUT_SPEED = 3;
+
+// Capturing.
+// Seconds the beam must stay on a ghost to capture it.
+export const CAPTURE_TIME = 4;
+// How fast capture progress drains once the beam slips off, as a fraction of
+// the fill speed. Below 1, so a moment off the ghost doesn't reset it.
+export const CAPTURE_DECAY = 0.5;
+// Shortest wait, in seconds, between two ghost cries, so they never overlap
+// (each clip is 3-5 s long).
+export const GHOST_CRY_COOLDOWN = 4;
+// How many particles burst out of a captured ghost.
+export const CAPTURE_PARTICLES = 24;
+
+// Danger.
+// Seconds between heartbeats when only one heart is left.
+export const HEARTBEAT_INTERVAL = 1.1;
+// Screen shake when a ghost touches the player: seconds, then pixels.
+export const HIT_SHAKE_DURATION = 0.35;
+export const HIT_SHAKE_MAGNITUDE = 4;

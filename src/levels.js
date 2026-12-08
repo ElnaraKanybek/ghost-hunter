@@ -174,7 +174,7 @@ export const MANSION = {
 	ghostStarts: [
 		{ col: 14, row: 10 },
 		{ col: 30, row: 6 },
-		{ col: 43, row: 11 },
+		{ col: 40, row: 9 },
 		{ col: 6, row: 30 },
 		{ col: 41, row: 30 },
 	],

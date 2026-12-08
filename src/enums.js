@@ -19,6 +19,8 @@ export const FontName = {
 
 export const ImageName = {
 	TitleBackground: "title-background",
+	GameOverBackground: "game-over-background",
+	WinBackground: "win-background",
 	PlayerWalk: "player-walk",
 	PlayerIdle: "player-idle",
 	Ghosts: "ghosts",
@@ -44,8 +46,26 @@ export const SoundName = {
 	PlayMusic: "play-music",
 	MenuMove: "menu-move",
 	MenuSelect: "menu-select",
-	Capture: "capture",
+	GhostVanish: "ghost-vanish",
+	GhostLaugh1: "ghost-laugh-1",
+	GhostLaugh2: "ghost-laugh-2",
+	Heartbeat: "heartbeat",
 	PlayerHurt: "player-hurt",
+	FlashlightFlicker: "flashlight-flicker",
+	GhostCry1: "ghost-cry-1",
+	GhostCry2: "ghost-cry-2",
+	GhostCry3: "ghost-cry-3",
+	GhostCry4: "ghost-cry-4",
+	GhostMoan1: "ghost-moan-1",
+	GhostMoan2: "ghost-moan-2",
+	GhostMoan3: "ghost-moan-3",
+	GhostMoan4: "ghost-moan-4",
+	GhostMoan5: "ghost-moan-5",
+	FloorCreak1: "floor-creak-1",
+	FloorCreak2: "floor-creak-2",
+	FloorCreak3: "floor-creak-3",
+	DistantDoorClose: "distant-door-close",
+	DistantDoorOpen: "distant-door-open",
 };
 
 /**

@@ -6,6 +6,9 @@ import { FontName, ImageName, SoundName } from "./enums.js";
 const GRAVEWOOD = "./assets/images/GravewoodManor_Lite/PNG/16";
 const PLAYER = "./assets/images/Apocalypse Character Pack/Player";
 const RPG_AUDIO = "./assets/sounds/kenney_rpg-audio/Audio";
+const SCI_FI_AUDIO = "./assets/sounds/kenney_sci-fi-sounds/Audio";
+const GHOST_VOICES = "./assets/sounds/Ghost and Lich Voice Pack";
+const GHOST_MOANS = "./assets/sounds/qubodup-GhostMoans/mp3";
 
 /**
  * Font assets loaded during game initialization.
@@ -26,6 +29,18 @@ export const imageDefinitions = [
 	{
 		name: ImageName.TitleBackground,
 		path: "./assets/images/background.png",
+		width: 1672,
+		height: 941,
+	},
+	{
+		name: ImageName.GameOverBackground,
+		path: "./assets/images/game-over.png",
+		width: 1672,
+		height: 941,
+	},
+	{
+		name: ImageName.WinBackground,
+		path: "./assets/images/win.png",
 		width: 1672,
 		height: 941,
 	},
@@ -127,21 +142,62 @@ export const imageDefinitions = [
 	},
 ];
 
+/** The 10 footstep recordings. One is picked at random for each step. */
+export const FOOTSTEP_SOUNDS = Array.from(
+	{ length: 10 },
+	(_, index) => `footstep-${index}`,
+);
+
+/** A ghost's cries when the beam catches it. One plays at random. */
+export const GHOST_CRY_SOUNDS = [
+	SoundName.GhostCry1,
+	SoundName.GhostCry2,
+	SoundName.GhostCry3,
+	SoundName.GhostCry4,
+];
+
+/** A ghost laughing when it touches you. One plays at random. */
+export const GHOST_LAUGH_SOUNDS = [
+	SoundName.GhostLaugh1,
+	SoundName.GhostLaugh2,
+];
+
+/** Ghosts moaning in the distance while you play. One plays at random. */
+export const GHOST_MOAN_SOUNDS = [
+	SoundName.GhostMoan1,
+	SoundName.GhostMoan2,
+	SoundName.GhostMoan3,
+	SoundName.GhostMoan4,
+	SoundName.GhostMoan5,
+];
+
+/** The noises the mansion makes now and then while you play. */
+export const AMBIENT_SOUNDS = [
+	SoundName.FloorCreak1,
+	SoundName.FloorCreak2,
+	SoundName.FloorCreak3,
+	SoundName.DistantDoorClose,
+	SoundName.DistantDoorOpen,
+];
+
 /**
  * Sound assets loaded during game initialization.
  *
  * @type {readonly SoundDefinition[]}
  */
 export const soundDefinitions = [
+	// The two music files aren't equally loud: the title track measures
+	// -19.9 LUFS and creepyloop-v2 -21.3 LUFS (creepyloop.ogg was -27.9, much
+	// too quiet). The play loop gets a little more volume so both sound the same.
 	{
 		name: SoundName.TitleMusic,
 		path: "./assets/sounds/Ambient Horror Track 01/ambient_horror_track01.ogg",
-		volume: 0.5,
+		volume: 0.4,
 	},
 	{
 		name: SoundName.PlayMusic,
-		path: "./assets/sounds/Creepy_Ambient_Loop/creepyloop.ogg",
-		volume: 0.4,
+		path: "./assets/sounds/Creepy_Ambient_Loop/creepyloop-v2.ogg",
+		volume: 0.45,
 	},
 	{ name: SoundName.MenuMove, path: `${RPG_AUDIO}/bookFlip1.ogg`, volume: 0.6 },
 	{
@@ -149,12 +205,90 @@ export const soundDefinitions = [
 		path: `${RPG_AUDIO}/metalClick.ogg`,
 		volume: 0.7,
 	},
-	{ name: SoundName.Capture, path: `${RPG_AUDIO}/metalLatch.ogg`, volume: 0.8 },
+	// A captured ghost's dying wail (Ogrebane, "Ghost"). A loud file
+	// (-11.7 LUFS), so it plays quietly.
+	{
+		name: SoundName.GhostVanish,
+		path: "./assets/sounds/ghost.wav",
+		volume: 0.35,
+	},
 	{
 		name: SoundName.PlayerHurt,
 		path: `${RPG_AUDIO}/doorClose_4.ogg`,
 		volume: 0.8,
 	},
+	// A short electric buzz for the dying bulb. The file is much louder than
+	// the music (-11 vs -21 LUFS), so it plays quietly.
+	{
+		name: SoundName.FlashlightFlicker,
+		path: `${SCI_FI_AUDIO}/forceField_000.ogg`,
+		volume: 0.2,
+	},
+	// A ghost crying out when the beam catches it (Ghost and Lich Voice Pack).
+	// These 4 clips are the ones that rise and fall like a cry; the pack's
+	// clips are only numbered, so I picked them by their volume shape.
+	...[1, 2, 11, 13].map((clip, index) => ({
+		name: GHOST_CRY_SOUNDS[index],
+		path: `${GHOST_VOICES}/output (${clip}).wav`,
+		volume: 0.3,
+	})),
+	// A ghost laughing at you when it touches you. Clips 9 and 10 of the voice
+	// pack pulse in regular bursts, like laughter.
+	{
+		name: SoundName.GhostLaugh1,
+		path: `${GHOST_VOICES}/output (9).wav`,
+		volume: 0.35,
+	},
+	{
+		name: SoundName.GhostLaugh2,
+		path: `${GHOST_VOICES}/output (10).wav`,
+		volume: 0.35,
+	},
+	// A low thump, repeated like a heartbeat when only one heart is left.
+	{
+		name: SoundName.Heartbeat,
+		path: `${SCI_FI_AUDIO}/lowFrequency_explosion_001.ogg`,
+		volume: 0.3,
+	},
+	// Ghosts moaning somewhere in the mansion (qubodup, Ghost Moans). Quiet,
+	// so they sound far away.
+	...GHOST_MOAN_SOUNDS.map((name, index) => ({
+		name,
+		path: `${GHOST_MOANS}/qubodup-GhostMoan0${index + 1}.mp3`,
+		volume: 0.2,
+	})),
+	// Haunted-house noises. The doors are quiet so they sound far away.
+	{
+		name: SoundName.FloorCreak1,
+		path: `${RPG_AUDIO}/creak1.ogg`,
+		volume: 0.35,
+	},
+	{
+		name: SoundName.FloorCreak2,
+		path: `${RPG_AUDIO}/creak2.ogg`,
+		volume: 0.35,
+	},
+	{
+		name: SoundName.FloorCreak3,
+		path: `${RPG_AUDIO}/creak3.ogg`,
+		volume: 0.35,
+	},
+	{
+		name: SoundName.DistantDoorClose,
+		path: `${RPG_AUDIO}/doorClose_2.ogg`,
+		volume: 0.18,
+	},
+	{
+		name: SoundName.DistantDoorOpen,
+		path: `${RPG_AUDIO}/doorOpen_1.ogg`,
+		volume: 0.15,
+	},
+	// footstep00.ogg to footstep09.ogg, named footstep-0 to footstep-9.
+	...FOOTSTEP_SOUNDS.map((name, index) => ({
+		name,
+		path: `${RPG_AUDIO}/footstep0${index}.ogg`,
+		volume: 0.25,
+	})),
 ];
 
 /**

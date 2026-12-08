@@ -97,6 +97,12 @@ declare global {
 		name: string;
 	};
 
+	/** What PlayState tells the Win and Game Over screens. */
+	type EndScreenProps = {
+		captured: number;
+		total: number;
+	};
+
 	/** Everything needed to build one level. */
 	type LevelDefinition = {
 		vertices: readonly string[];

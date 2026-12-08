@@ -78,3 +78,10 @@ export const CAPTURE_DECAY = 0.5;
 export const GHOST_CRY_COOLDOWN = 4;
 // How many particles burst out of a captured ghost.
 export const CAPTURE_PARTICLES = 24;
+
+// Danger.
+// Seconds between heartbeats when only one heart is left.
+export const HEARTBEAT_INTERVAL = 1.1;
+// Screen shake when a ghost touches the player: seconds, then pixels.
+export const HIT_SHAKE_DURATION = 0.35;
+export const HIT_SHAKE_MAGNITUDE = 4;

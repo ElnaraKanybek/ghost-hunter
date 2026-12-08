@@ -19,6 +19,8 @@ export const FontName = {
 
 export const ImageName = {
 	TitleBackground: "title-background",
+	GameOverBackground: "game-over-background",
+	WinBackground: "win-background",
 	PlayerWalk: "player-walk",
 	PlayerIdle: "player-idle",
 	Ghosts: "ghosts",
@@ -45,6 +47,9 @@ export const SoundName = {
 	MenuMove: "menu-move",
 	MenuSelect: "menu-select",
 	GhostVanish: "ghost-vanish",
+	GhostLaugh1: "ghost-laugh-1",
+	GhostLaugh2: "ghost-laugh-2",
+	Heartbeat: "heartbeat",
 	PlayerHurt: "player-hurt",
 	FlashlightFlicker: "flashlight-flicker",
 	GhostCry1: "ghost-cry-1",

@@ -1,13 +1,20 @@
-import Input from "@lib/Input.js";
+import { isAABBCollision } from "@lib/Collision.js";
 import Particle from "@lib/Particle.js";
 import ParticleSystem from "@lib/ParticleSystem.js";
 import State from "@lib/State.js";
 import Vector from "@lib/Vector.js";
-import { GHOST_CRY_SOUNDS, MusicTracks } from "@src/assets.js";
+import {
+	GHOST_CRY_SOUNDS,
+	GHOST_LAUGH_SOUNDS,
+	MusicTracks,
+} from "@src/assets.js";
 import {
 	CAPTURE_PARTICLES,
 	DEBUG_TOGGLE_KEY,
 	GHOST_CRY_COOLDOWN,
+	HEARTBEAT_INTERVAL,
+	HIT_SHAKE_DURATION,
+	HIT_SHAKE_MAGNITUDE,
 } from "@src/config.js";
 import Ghost from "@src/entities/Ghost.js";
 import Player from "@src/entities/Player.js";
@@ -26,7 +33,8 @@ const CAPTURE_COLOUR = { r: 255, g: 255, b: 255 };
 
 /**
  * Runs the game: the player sweeps the flashlight through the dark mansion
- * and holds the beam on each ghost to capture it.
+ * and holds the beam on each ghost to capture it. A ghost that touches the
+ * player takes a heart. Capturing every ghost wins; losing every heart loses.
  *
  * @extends {State<unknown>}
  */
@@ -64,6 +72,9 @@ export default class PlayState extends State {
 	/** Seconds until a ghost may cry out again. */
 	cryCooldown = 0;
 
+	/** Seconds until the next heartbeat, while on the last heart. */
+	heartbeatTimer = 0;
+
 	/**
 	 * Builds a fresh mansion every time a game starts.
 	 *
@@ -88,6 +99,7 @@ export default class PlayState extends State {
 		this.totalGhosts = this.ghosts.length;
 		this.capturedGhosts = 0;
 		this.cryCooldown = 0;
+		this.heartbeatTimer = 0;
 		this.particles = new ParticleSystem();
 		this.game.music.play(MusicTracks.Play);
 	}
@@ -131,19 +143,64 @@ export default class PlayState extends State {
 
 			if (ghost.isCaptured) {
 				this.captureGhost(ghost);
+			} else if (isAABBCollision(ghost.getHurtbox(), player.getHurtbox())) {
+				this.hurtPlayer(player);
 			}
 		}
 
 		// Removing ghosts inside the loop above would skip the next one.
 		this.ghosts = this.ghosts.filter((ghost) => !ghost.isCaptured);
 		this.particles.update(dt);
+		this.updateHeartbeat(dt, player);
 
-		// Placeholders so every transition can be tested until the real
-		// win and loss conditions exist.
-		if (input.isKeyPressed(Input.KEYS.ENTER)) {
-			stateMachine.change(StateName.GameOver);
-		} else if (input.isKeyPressed(Input.KEYS.SPACE)) {
-			stateMachine.change(StateName.Win);
+		if (player.health <= 0) {
+			stateMachine.change(StateName.GameOver, this.result);
+		} else if (this.capturedGhosts === this.totalGhosts) {
+			stateMachine.change(StateName.Win, this.result);
+		}
+	}
+
+	/** @returns {EndScreenProps} How the round went, for the end screens. */
+	get result() {
+		return { captured: this.capturedGhosts, total: this.totalGhosts };
+	}
+
+	/**
+	 * Takes a heart, unless the player was hit a moment ago. Overlapping lasts
+	 * many frames, so the damage cooldown in Player stops one touch from
+	 * emptying every heart.
+	 *
+	 * @param {Player} player The player.
+	 * @returns {void}
+	 */
+	hurtPlayer(player) {
+		if (!player.takeDamage()) {
+			return;
+		}
+
+		const { sounds, screenShake } = this.game;
+		sounds.play(SoundName.PlayerHurt);
+		sounds.play(pickRandom(GHOST_LAUGH_SOUNDS));
+		screenShake.start(HIT_SHAKE_DURATION, HIT_SHAKE_MAGNITUDE);
+	}
+
+	/**
+	 * On the last heart, a low thump repeats like a heartbeat.
+	 *
+	 * @param {number} dt Elapsed seconds.
+	 * @param {Player} player The player.
+	 * @returns {void}
+	 */
+	updateHeartbeat(dt, player) {
+		if (player.health !== 1) {
+			this.heartbeatTimer = 0;
+			return;
+		}
+
+		this.heartbeatTimer -= dt;
+		if (this.heartbeatTimer <= 0) {
+			this.game.sounds.play(SoundName.Heartbeat);
+			this.heartbeatTimer = HEARTBEAT_INTERVAL;
 		}
 	}
 
@@ -190,7 +247,9 @@ export default class PlayState extends State {
 			return;
 		}
 
+		// The world shakes when a ghost hits; the HUD stays still.
 		context.save();
+		this.game.screenShake.apply(context);
 		camera.apply(context);
 		map.render(context, camera);
 

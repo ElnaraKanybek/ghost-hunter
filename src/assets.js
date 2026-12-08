@@ -33,6 +33,18 @@ export const imageDefinitions = [
 		height: 941,
 	},
 	{
+		name: ImageName.GameOverBackground,
+		path: "./assets/images/game-over.png",
+		width: 1672,
+		height: 941,
+	},
+	{
+		name: ImageName.WinBackground,
+		path: "./assets/images/win.png",
+		width: 1672,
+		height: 941,
+	},
+	{
 		name: ImageName.PlayerWalk,
 		path: `${PLAYER}/Walk.png`,
 		width: 160,
@@ -144,6 +156,12 @@ export const GHOST_CRY_SOUNDS = [
 	SoundName.GhostCry4,
 ];
 
+/** A ghost laughing when it touches you. One plays at random. */
+export const GHOST_LAUGH_SOUNDS = [
+	SoundName.GhostLaugh1,
+	SoundName.GhostLaugh2,
+];
+
 /** Ghosts moaning in the distance while you play. One plays at random. */
 export const GHOST_MOAN_SOUNDS = [
 	SoundName.GhostMoan1,
@@ -209,11 +227,29 @@ export const soundDefinitions = [
 	// A ghost crying out when the beam catches it (Ghost and Lich Voice Pack).
 	// These 4 clips are the ones that rise and fall like a cry; the pack's
 	// clips are only numbered, so I picked them by their volume shape.
-	...[1, 2, 5, 11].map((clip, index) => ({
+	...[1, 2, 11, 13].map((clip, index) => ({
 		name: GHOST_CRY_SOUNDS[index],
 		path: `${GHOST_VOICES}/output (${clip}).wav`,
 		volume: 0.3,
 	})),
+	// A ghost laughing at you when it touches you. Clips 9 and 10 of the voice
+	// pack pulse in regular bursts, like laughter.
+	{
+		name: SoundName.GhostLaugh1,
+		path: `${GHOST_VOICES}/output (9).wav`,
+		volume: 0.35,
+	},
+	{
+		name: SoundName.GhostLaugh2,
+		path: `${GHOST_VOICES}/output (10).wav`,
+		volume: 0.35,
+	},
+	// A low thump, repeated like a heartbeat when only one heart is left.
+	{
+		name: SoundName.Heartbeat,
+		path: `${SCI_FI_AUDIO}/lowFrequency_explosion_001.ogg`,
+		volume: 0.3,
+	},
 	// Ghosts moaning somewhere in the mansion (qubodup, Ghost Moans). Quiet,
 	// so they sound far away.
 	...GHOST_MOAN_SOUNDS.map((name, index) => ({

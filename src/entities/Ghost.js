@@ -2,6 +2,8 @@ import Animation from "@lib/Animation.js";
 import Sprite from "@lib/Sprite.js";
 import Vector from "@lib/Vector.js";
 import {
+	CAPTURE_DECAY,
+	CAPTURE_TIME,
 	GHOST_FADE_IN_SPEED,
 	GHOST_FADE_OUT_SPEED,
 	GHOST_MAX_TURN_TIME,
@@ -26,7 +28,8 @@ const GHOST_ROW = 2;
  * subclasses (WispGhost, HunterGhost, ShyGhost) choose which states they use.
  *
  * Ghosts are only visible in the flashlight beam: they fade in when it
- * finds them and fade out when it leaves.
+ * finds them and fade out when it leaves. Holding the beam on one for
+ * CAPTURE_TIME seconds captures it.
  */
 export default class Ghost extends Actor {
 	/** Whether the flashlight beam is on this ghost this frame. */
@@ -34,6 +37,9 @@ export default class Ghost extends Actor {
 
 	/** How visible the ghost is, from 0 (hidden) to 1 (fully shown). */
 	visibility = 0;
+
+	/** Seconds of beam collected so far, from 0 to CAPTURE_TIME. */
+	captureProgress = 0;
 
 	/** Direction it drifts in, in radians. */
 	heading = randomBetween(0, Math.PI * 2);
@@ -74,7 +80,31 @@ export default class Ghost extends Actor {
 		this.elapsed += dt;
 		this.animation.update(dt);
 		this.updateVisibility(dt);
+		this.updateCapture(dt);
 		this.drift(dt);
+	}
+
+	/**
+	 * Fills capture progress while lit and drains it slowly while not, so the
+	 * beam slipping off a moving ghost for a moment doesn't reset it.
+	 *
+	 * @param {number} dt Elapsed seconds.
+	 * @returns {void}
+	 */
+	updateCapture(dt) {
+		this.captureProgress = this.isLit
+			? Math.min(CAPTURE_TIME, this.captureProgress + dt)
+			: Math.max(0, this.captureProgress - dt * CAPTURE_DECAY);
+	}
+
+	/** @returns {number} Capture progress from 0 to 1. */
+	get captureFraction() {
+		return this.captureProgress / CAPTURE_TIME;
+	}
+
+	/** @returns {boolean} Whether the beam has been held on it long enough. */
+	get isCaptured() {
+		return this.captureProgress >= CAPTURE_TIME;
 	}
 
 	/**
@@ -120,7 +150,8 @@ export default class Ghost extends Actor {
 
 	/**
 	 * Draws the ghost bobbing up and down, see-through, and only as visible
-	 * as the beam allows. A lit ghost trembles.
+	 * as the beam allows. A lit ghost trembles, and the closer it is to being
+	 * captured, the harder it trembles and the brighter it glows.
 	 *
 	 * @param {CanvasRenderingContext2D} context Rendering context.
 	 * @returns {void}
@@ -131,17 +162,23 @@ export default class Ghost extends Actor {
 		}
 
 		const bob = Math.sin(this.elapsed * 3) * 2;
-		const tremble = this.isLit ? Math.round(randomBetween(-1, 1)) : 0;
+		const shake = 1 + this.captureFraction * 2;
+		const tremble = this.isLit ? Math.round(randomBetween(-shake, shake)) : 0;
+		const frame = this.animation.getCurrentFrame();
+		const x = Math.round(this.position.x + tremble);
+		const y = Math.round(this.position.y + bob);
 
 		context.save();
 		context.globalAlpha = 0.85 * this.visibility;
-		this.animation
-			.getCurrentFrame()
-			.render(
-				context,
-				Math.round(this.position.x + tremble),
-				Math.round(this.position.y + bob),
-			);
+		frame.render(context, x, y);
+
+		// Drawing the sprite again with "lighter" adds its colours on top,
+		// which makes it glow. The glow grows with capture progress.
+		if (this.captureFraction > 0) {
+			context.globalCompositeOperation = "lighter";
+			context.globalAlpha = 0.6 * this.captureFraction * this.visibility;
+			frame.render(context, x, y);
+		}
 		context.restore();
 	}
 }

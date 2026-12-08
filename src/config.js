@@ -63,3 +63,14 @@ export const GHOST_MAX_TURN_TIME = 3;
 // in full fades per second.
 export const GHOST_FADE_IN_SPEED = 6;
 export const GHOST_FADE_OUT_SPEED = 3;
+
+// Capturing.
+// Seconds the beam must stay on a ghost to capture it.
+export const CAPTURE_TIME = 4;
+// How fast capture progress drains once the beam slips off, as a fraction of
+// the fill speed. Below 1, so a moment off the ghost doesn't reset it.
+export const CAPTURE_DECAY = 0.5;
+// Seconds between sheet-rustle sounds while a ghost struggles in the beam.
+export const GHOST_STRUGGLE_INTERVAL = 0.45;
+// How many particles burst out of a captured ghost.
+export const CAPTURE_PARTICLES = 24;

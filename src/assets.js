@@ -134,6 +134,13 @@ export const FOOTSTEP_SOUNDS = Array.from(
 	(_, index) => `footstep-${index}`,
 );
 
+/** The sheet sounds of a ghost struggling in the beam. One plays at random. */
+export const GHOST_STRUGGLE_SOUNDS = [
+	SoundName.GhostStruggle1,
+	SoundName.GhostStruggle2,
+	SoundName.GhostStruggle3,
+];
+
 /** The noises the mansion makes now and then while you play. */
 export const AMBIENT_SOUNDS = [
 	SoundName.FloorCreak1,
@@ -168,7 +175,17 @@ export const soundDefinitions = [
 		path: `${RPG_AUDIO}/metalClick.ogg`,
 		volume: 0.7,
 	},
-	{ name: SoundName.Capture, path: `${RPG_AUDIO}/metalLatch.ogg`, volume: 0.8 },
+	// A captured ghost's sheet whooshes into the trap, which snaps shut.
+	{
+		name: SoundName.CaptureWhoosh,
+		path: `${RPG_AUDIO}/cloth4.ogg`,
+		volume: 0.8,
+	},
+	{
+		name: SoundName.CaptureLatch,
+		path: `${RPG_AUDIO}/metalLatch.ogg`,
+		volume: 0.7,
+	},
 	{
 		name: SoundName.PlayerHurt,
 		path: `${RPG_AUDIO}/doorClose_4.ogg`,
@@ -180,6 +197,22 @@ export const soundDefinitions = [
 		name: SoundName.FlashlightFlicker,
 		path: `${SCI_FI_AUDIO}/forceField_000.ogg`,
 		volume: 0.2,
+	},
+	// A ghost's sheet rustling and flapping while it struggles in the beam.
+	{
+		name: SoundName.GhostStruggle1,
+		path: `${RPG_AUDIO}/cloth1.ogg`,
+		volume: 0.5,
+	},
+	{
+		name: SoundName.GhostStruggle2,
+		path: `${RPG_AUDIO}/cloth2.ogg`,
+		volume: 0.6,
+	},
+	{
+		name: SoundName.GhostStruggle3,
+		path: `${RPG_AUDIO}/cloth3.ogg`,
+		volume: 0.6,
 	},
 	// Haunted-house noises. The doors are quiet so they sound far away.
 	{

@@ -86,6 +86,11 @@ export const PlayerStateName = {
 	Walk: "walk",
 };
 
+/** @type {GhostStates} */
+export const GhostStateName = {
+	Wander: "wander",
+};
+
 // One character per corner point in a level layout.
 export const TileSymbol = {
 	Wall: "#",

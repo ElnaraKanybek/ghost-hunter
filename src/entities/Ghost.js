@@ -1,17 +1,17 @@
 import Animation from "@lib/Animation.js";
 import Sprite from "@lib/Sprite.js";
+import StateMachine from "@lib/StateMachine.js";
 import Vector from "@lib/Vector.js";
 import {
 	CAPTURE_DECAY,
 	CAPTURE_TIME,
 	GHOST_FADE_IN_SPEED,
 	GHOST_FADE_OUT_SPEED,
-	GHOST_MAX_TURN_TIME,
-	GHOST_MIN_TURN_TIME,
 	GHOST_SPEED,
 } from "@src/config.js";
-import { ImageName } from "@src/enums.js";
+import { GhostStateName, ImageName } from "@src/enums.js";
 import { randomBetween } from "@src/random.js";
+import GhostWanderState from "@src/states/ghost/GhostWanderState.js";
 import TileMap from "@src/systems/TileMap.js";
 import Actor from "./Actor.js";
 
@@ -23,9 +23,10 @@ const GHOST_ROW = 2;
 /**
  * A ghost haunting the mansion. Every ghost type will extend this class.
  *
- * For the vertical slice every ghost just drifts in a random direction. In
- * feature/ghost-behaviours the drift moves into GhostWanderState, and the
- * subclasses (WispGhost, HunterGhost, ShyGhost) choose which states they use.
+ * How a ghost moves lives in its states (src/states/ghost/). Each frame the
+ * ghost calls chooseState() and switches state if the answer changed. The
+ * base ghost always wanders; subclasses override chooseState() to chase or
+ * flee instead.
  *
  * Ghosts are only visible in the flashlight beam: they fade in when it
  * finds them and fade out when it leaves. Holding the beam on one for
@@ -41,11 +42,14 @@ export default class Ghost extends Actor {
 	/** Seconds of beam collected so far, from 0 to CAPTURE_TIME. */
 	captureProgress = 0;
 
-	/** Direction it drifts in, in radians. */
-	heading = randomBetween(0, Math.PI * 2);
+	/** Pixels per second. Subclasses can change it. */
+	speed = GHOST_SPEED;
 
-	/** Seconds until it picks a new heading. */
-	turnTimer = 0;
+	/** @type {StateMachine} */
+	stateMachine;
+
+	/** @type {GhostStateNames} The state it is in now. */
+	stateName = GhostStateName.Wander;
 
 	/** Seconds alive, for the floating bob. */
 	elapsed = randomBetween(0, 10);
@@ -70,6 +74,13 @@ export default class Ghost extends Actor {
 				new Sprite(sheet, col * width, GHOST_ROW * height, width, height),
 		);
 		this.animation = new Animation(frames, 0.15);
+
+		this.stateMachine = new StateMachine();
+		this.stateMachine.add(
+			GhostStateName.Wander,
+			new GhostWanderState(services, this),
+		);
+		this.stateMachine.change(this.stateName);
 	}
 
 	/**
@@ -81,7 +92,24 @@ export default class Ghost extends Actor {
 		this.animation.update(dt);
 		this.updateVisibility(dt);
 		this.updateCapture(dt);
-		this.drift(dt);
+
+		const next = this.chooseState();
+		if (next !== this.stateName) {
+			this.stateName = next;
+			this.stateMachine.change(next);
+		}
+
+		this.stateMachine.update(dt);
+	}
+
+	/**
+	 * Picks the state the ghost should be in this frame. The base ghost always
+	 * wanders; each ghost type overrides this with its own rule.
+	 *
+	 * @returns {GhostStateNames} State to be in.
+	 */
+	chooseState() {
+		return GhostStateName.Wander;
 	}
 
 	/**
@@ -119,33 +147,6 @@ export default class Ghost extends Actor {
 		this.visibility = this.isLit
 			? Math.min(1, this.visibility + GHOST_FADE_IN_SPEED * dt)
 			: Math.max(0, this.visibility - GHOST_FADE_OUT_SPEED * dt);
-	}
-
-	/**
-	 * Floats in one direction, picking a new random one every few seconds or
-	 * whenever it bumps into something. A placeholder until the wander, chase
-	 * and flee states exist.
-	 *
-	 * @param {number} dt Elapsed seconds.
-	 * @returns {void}
-	 */
-	drift(dt) {
-		this.turnTimer -= dt;
-
-		if (this.turnTimer <= 0) {
-			this.heading = randomBetween(0, Math.PI * 2);
-			this.turnTimer = randomBetween(GHOST_MIN_TURN_TIME, GHOST_MAX_TURN_TIME);
-		}
-
-		const wasBlocked = this.move(
-			Math.cos(this.heading) * GHOST_SPEED * dt,
-			Math.sin(this.heading) * GHOST_SPEED * dt,
-		);
-
-		if (wasBlocked) {
-			// Turn roughly around, with some randomness so it doesn't ping-pong.
-			this.heading += Math.PI + randomBetween(-0.5, 0.5);
-		}
 	}
 
 	/**

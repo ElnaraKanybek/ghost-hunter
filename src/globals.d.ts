@@ -10,10 +10,12 @@
 // 	type: EnemyType;
 // };
 
+import type GhostEntity from "./entities/Ghost.js";
 import type PlayerEntity from "./entities/Player.js";
 
 declare global {
 	type Player = PlayerEntity;
+	type Ghost = GhostEntity;
 
 	// Direction values shared by movement and directional animations.
 	type Directions = {
@@ -30,6 +32,13 @@ declare global {
 		readonly Idle: "idle";
 		readonly Walk: "walk";
 	};
+
+	type GhostStates = {
+		readonly Wander: "wander";
+	};
+
+	/** One of the states a ghost can be in. */
+	type GhostStateNames = GhostStates[keyof GhostStates];
 
 	/** A position in pixels, used by the map, the actors and the flashlight. */
 	type Point = {

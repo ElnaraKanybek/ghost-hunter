@@ -7,7 +7,7 @@ import { FontName, ImageName, SoundName, StateName } from "@src/enums.js";
 /** The menu buttons, top to bottom, and the state each one opens. */
 const MENU_OPTIONS = [
 	{ label: "Play", state: StateName.Play, isEnabled: true },
-	{ label: "Instructions", state: StateName.Instructions, isEnabled: false },
+	{ label: "Instructions", state: StateName.Instructions, isEnabled: true },
 ];
 
 // Button layout, measured off the title screen mockup and scaled to 640 x 360.

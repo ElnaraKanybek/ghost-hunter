@@ -1,5 +1,4 @@
 // Central manifest passed to Game while it constructs image, font, and sound services.
-// Add an entry here for every asset in assets/, using a name from enums.js.
 
 import { FontName, ImageName, SoundName } from "./enums.js";
 

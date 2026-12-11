@@ -18,6 +18,7 @@ import {
 } from "@src/config.js";
 import Ghost from "@src/entities/Ghost.js";
 import Player from "@src/entities/Player.js";
+import WispGhost from "@src/entities/WispGhost.js";
 import { SoundName, StateName } from "@src/enums.js";
 import { MANSION } from "@src/levels.js";
 import { pickRandom } from "@src/random.js";
@@ -94,7 +95,7 @@ export default class PlayState extends State {
 		this.darkness = new DarknessRenderer(map.width, map.height);
 		this.ambientSounds = new AmbientSounds(this.game);
 		this.ghosts = map.ghostStarts.map(
-			(tile) => new Ghost(this.game, map, tile),
+			(tile) => new WispGhost(this.game, map, tile),
 		);
 		this.totalGhosts = this.ghosts.length;
 		this.capturedGhosts = 0;

@@ -19,6 +19,8 @@ const FRAME_COUNT = 6;
 
 /** Row of the light grey ghost on the 11-colour ghost sheet. */
 const GHOST_ROW = 2;
+/** Row of the light grey ghost on the 11-colour ghost sheet. */
+const GREY_ROW = 2;
 
 /**
  * A ghost haunting the mansion. Every ghost type will extend this class.
@@ -71,7 +73,7 @@ export default class Ghost extends Actor {
 		const frames = Array.from(
 			{ length: FRAME_COUNT },
 			(_, col) =>
-				new Sprite(sheet, col * width, GHOST_ROW * height, width, height),
+				new Sprite(sheet, col * width, this.spriteRow * height, width, height),
 		);
 		this.animation = new Animation(frames, 0.15);
 
@@ -81,6 +83,17 @@ export default class Ghost extends Actor {
 			new GhostWanderState(services, this),
 		);
 		this.stateMachine.change(this.stateName);
+	}
+
+	/**
+	 * Which row of the ghost sheet this ghost uses. A getter rather than a
+	 * field, because the constructor reads it to cut the frames, and a
+	 * subclass's fields aren't set yet while the base constructor runs.
+	 *
+	 * @returns {number} Row on the ghost sheet.
+	 */
+	get spriteRow() {
+		return GREY_ROW;
 	}
 
 	/**

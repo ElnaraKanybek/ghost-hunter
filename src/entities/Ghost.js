@@ -7,6 +7,7 @@ import {
 	CAPTURE_TIME,
 	GHOST_FADE_IN_SPEED,
 	GHOST_FADE_OUT_SPEED,
+	GHOST_FLEE_SPEED,
 	GHOST_SPEED,
 } from "@src/config.js";
 import { GhostStateName, ImageName } from "@src/enums.js";
@@ -58,6 +59,9 @@ export default class Ghost extends Actor {
 	/** @type {Player} The player, so states can flee from (or chase) them. */
 	player;
 
+	/** @type {GameServices} For sounds a ghost type plays itself. */
+	services;
+
 	/**
 	 * @param {GameServices} services Game services.
 	 * @param {TileMap} map Map the ghost floats in.
@@ -71,6 +75,7 @@ export default class Ghost extends Actor {
 		this.hurtboxOffset = new Vector(8, 8);
 		this.hurtboxDimensions = new Vector(16, 18);
 		this.player = player;
+		this.services = services;
 
 		const sheet = services.images.get(ImageName.Ghosts);
 		const { x: width, y: height } = this.dimensions;
@@ -102,6 +107,21 @@ export default class Ghost extends Actor {
 	 */
 	get spriteRow() {
 		return GREY_ROW;
+	}
+
+	/**
+	 * Whether the flashlight can find this ghost. PlayState only marks a ghost
+	 * lit when this is true. Ghosts that can turn invisible override it.
+	 *
+	 * @returns {boolean} Whether the beam can light it.
+	 */
+	get canBeLit() {
+		return true;
+	}
+
+	/** @returns {number} Pixels per second while fleeing. */
+	get fleeSpeed() {
+		return GHOST_FLEE_SPEED;
 	}
 
 	/**

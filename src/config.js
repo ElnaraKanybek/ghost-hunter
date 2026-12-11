@@ -68,6 +68,16 @@ export const GHOST_MAX_TURN_TIME = 3;
 export const GHOST_FLEE_SPEED = 40;
 // Seconds a ShyGhost keeps fleeing after the beam leaves it.
 export const SHY_CALM_TIME = 2;
+// Shortest and longest time, in seconds, the beam must stay on a ShyGhost
+// before it vanishes. Random, so the player can't count it.
+export const SHY_VANISH_MIN_DELAY = 0.8;
+export const SHY_VANISH_MAX_DELAY = 1.8;
+// Seconds a ShyGhost stays invisible (the beam can't find it).
+export const SHY_VANISH_TIME = 1.5;
+// Seconds after reappearing before it can vanish again.
+export const SHY_VANISH_COOLDOWN = 4;
+// How fast it flees while invisible, to slip away before it reappears.
+export const SHY_VANISHED_SPEED = 60;
 
 // How fast a ghost fades in when the beam finds it, and out when it leaves,
 // in full fades per second.

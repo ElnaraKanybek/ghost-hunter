@@ -138,7 +138,7 @@ export default class PlayState extends State {
 			const wasLit = ghost.isLit;
 
 			// isLit is set before update() so capture uses this frame's beam.
-			ghost.isLit = flashlight.isLit(ghost.center);
+			ghost.isLit = ghost.canBeLit && flashlight.isLit(ghost.center);
 			ghost.update(dt);
 
 			// The ghost cries out the moment the beam catches it.

@@ -62,6 +62,13 @@ export const GHOST_SPEED = 22;
 // Shortest and longest time, in seconds, a ghost drifts before turning.
 export const GHOST_MIN_TURN_TIME = 1.5;
 export const GHOST_MAX_TURN_TIME = 3;
+
+// How fast a ShyGhost flees the beam. Slower than the player (70), so a
+// player who keeps chasing it can still hold the beam on it.
+export const GHOST_FLEE_SPEED = 40;
+// Seconds a ShyGhost keeps fleeing after the beam leaves it.
+export const SHY_CALM_TIME = 2;
+
 // How fast a ghost fades in when the beam finds it, and out when it leaves,
 // in full fades per second.
 export const GHOST_FADE_IN_SPEED = 6;

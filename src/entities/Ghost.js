@@ -11,14 +11,13 @@ import {
 } from "@src/config.js";
 import { GhostStateName, ImageName } from "@src/enums.js";
 import { randomBetween } from "@src/random.js";
+import GhostFleeState from "@src/states/ghost/GhostFleeState.js";
 import GhostWanderState from "@src/states/ghost/GhostWanderState.js";
 import TileMap from "@src/systems/TileMap.js";
 import Actor from "./Actor.js";
 
 const FRAME_COUNT = 6;
 
-/** Row of the light grey ghost on the 11-colour ghost sheet. */
-const GHOST_ROW = 2;
 /** Row of the light grey ghost on the 11-colour ghost sheet. */
 const GREY_ROW = 2;
 
@@ -56,17 +55,22 @@ export default class Ghost extends Actor {
 	/** Seconds alive, for the floating bob. */
 	elapsed = randomBetween(0, 10);
 
+	/** @type {Player} The player, so states can flee from (or chase) them. */
+	player;
+
 	/**
 	 * @param {GameServices} services Game services.
 	 * @param {TileMap} map Map the ghost floats in.
 	 * @param {Point} tile Top-left of the starting tile, in pixels.
+	 * @param {Player} player The player.
 	 */
-	constructor(services, map, tile) {
+	constructor(services, map, tile, player) {
 		// The 32 x 32 sprite is centred on its tile, and its 16 x 18 body
 		// starts inside it.
 		super(map, tile.x - 8, tile.y - 8);
 		this.hurtboxOffset = new Vector(8, 8);
 		this.hurtboxDimensions = new Vector(16, 18);
+		this.player = player;
 
 		const sheet = services.images.get(ImageName.Ghosts);
 		const { x: width, y: height } = this.dimensions;
@@ -81,6 +85,10 @@ export default class Ghost extends Actor {
 		this.stateMachine.add(
 			GhostStateName.Wander,
 			new GhostWanderState(services, this),
+		);
+		this.stateMachine.add(
+			GhostStateName.Flee,
+			new GhostFleeState(services, this),
 		);
 		this.stateMachine.change(this.stateName);
 	}

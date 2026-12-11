@@ -35,6 +35,7 @@ declare global {
 
 	type GhostStates = {
 		readonly Wander: "wander";
+		readonly Flee: "flee";
 	};
 
 	/** One of the states a ghost can be in. */

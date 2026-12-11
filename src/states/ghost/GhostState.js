@@ -21,14 +21,15 @@ export default class GhostState extends State {
 	}
 
 	/**
-	 * Floats the ghost along an angle at its own speed.
+	 * Floats the ghost along an angle.
 	 *
 	 * @param {number} angle Direction in radians, like Math.atan2.
 	 * @param {number} dt Elapsed seconds.
+	 * @param {number} [speed=this.ghost.speed] Pixels per second.
 	 * @returns {boolean} Whether something blocked the move.
 	 */
-	moveAlong(angle, dt) {
-		const distance = this.ghost.speed * dt;
+	moveAlong(angle, dt, speed = this.ghost.speed) {
+		const distance = speed * dt;
 
 		return this.ghost.move(
 			Math.cos(angle) * distance,

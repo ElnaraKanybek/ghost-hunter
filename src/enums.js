@@ -89,6 +89,7 @@ export const PlayerStateName = {
 /** @type {GhostStates} */
 export const GhostStateName = {
 	Wander: "wander",
+	Flee: "flee",
 };
 
 // One character per corner point in a level layout.

@@ -2,6 +2,7 @@ import Input from "@lib/Input.js";
 import StateMachine from "@lib/StateMachine.js";
 import Vector from "@lib/Vector.js";
 import {
+	AIM_RELEASE_GRACE,
 	PLAYER_BLINK_INTERVAL,
 	PLAYER_DAMAGE_COOLDOWN,
 	PLAYER_MAX_HEALTH,
@@ -36,6 +37,12 @@ export default class Player extends Actor {
 	/** @type {number} Radians: 0 points right and PI / 2 points down, like Math.atan2. */
 	aimAngle = Math.PI / 2;
 
+	/** @type {Vector} Direction the flashlight was last aimed, like (1, -1). */
+	aimDirection = new Vector(0, 1);
+
+	/** @type {number} Seconds a diagonal has been half-released. */
+	releaseTimer = 0;
+
 	/** @type {StateMachine} */
 	stateMachine;
 
@@ -69,6 +76,7 @@ export default class Player extends Actor {
 	update(dt) {
 		this.damageCooldown = Math.max(0, this.damageCooldown - dt);
 		this.stateMachine.update(dt);
+		this.updateAim(dt);
 	}
 
 	/**
@@ -94,16 +102,58 @@ export default class Player extends Actor {
 	}
 
 	/**
-	 * Turns to face a held direction: aimAngle keeps all 8 directions for the
-	 * flashlight, and facing picks one of the 4 sprite rows. The sheet has no
-	 * diagonal rows, so diagonals show the left or right row.
+	 * Points the flashlight the way the player walks, in 8 directions. When a
+	 * diagonal is half-released (one key let go a frame before the other), it
+	 * waits AIM_RELEASE_GRACE seconds before turning straight, so stopping
+	 * after a diagonal leaves the beam diagonal.
+	 *
+	 * @param {number} dt Elapsed seconds.
+	 * @returns {void}
+	 */
+	updateAim(dt) {
+		const held = this.getHeldDirection();
+
+		if (!held) {
+			this.releaseTimer = 0;
+			return;
+		}
+
+		if (this.isHalfReleasingDiagonal(held)) {
+			this.releaseTimer += dt;
+			if (this.releaseTimer < AIM_RELEASE_GRACE) {
+				return;
+			}
+		}
+
+		this.releaseTimer = 0;
+		this.aimDirection = held;
+		this.aimAngle = Math.atan2(held.y, held.x);
+	}
+
+	/**
+	 * Whether the held keys are a diagonal minus one key, like holding only W
+	 * right after W + D.
+	 *
+	 * @param {Vector} held Held direction, like (0, -1).
+	 * @returns {boolean} Whether one key of the aimed diagonal was let go.
+	 */
+	isHalfReleasingDiagonal(held) {
+		const aim = this.aimDirection;
+		const wasDiagonal = aim.x !== 0 && aim.y !== 0;
+		const isStraight = held.x === 0 || held.y === 0;
+
+		return wasDiagonal && isStraight && (held.x === aim.x || held.y === aim.y);
+	}
+
+	/**
+	 * Turns the sprite to face a held direction. Facing picks one of the 4
+	 * sprite rows; the sheet has no diagonal rows, so diagonals show the left
+	 * or right row. The flashlight's 8-direction aim is set in updateAim().
 	 *
 	 * @param {Vector} direction Held direction, like (1, -1).
 	 * @returns {boolean} Whether the sprite row changed.
 	 */
 	faceToward(direction) {
-		this.aimAngle = Math.atan2(direction.y, direction.x);
-
 		/** @type {Facing} */
 		let newFacing = direction.y < 0 ? Direction.Up : Direction.Down;
 		if (direction.x !== 0) {

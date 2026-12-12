@@ -21,6 +21,10 @@ export const PLAYER_MAX_HEALTH = 3;
 // Seconds the player can't be hurt again after a hit, and how fast they blink.
 export const PLAYER_DAMAGE_COOLDOWN = 1.2;
 export const PLAYER_BLINK_INTERVAL = 0.1;
+// Seconds a diagonal must be half-released before the flashlight turns
+// straight. Players never let go of both keys on the same frame, so without this
+// the beam snapped off every diagonal the moment they stopped walking.
+export const AIM_RELEASE_GRACE = 0.1;
 
 // Flashlight tuning. Angles are in radians.
 export const FLASHLIGHT_RANGE = 120;

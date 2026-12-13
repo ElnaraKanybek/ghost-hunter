@@ -82,6 +82,12 @@ export const SHY_VANISH_TIME = 1.5;
 export const SHY_VANISH_COOLDOWN = 4;
 // How fast it flees while invisible, to slip away before it reappears.
 export const SHY_VANISHED_SPEED = 60;
+// How close, in pixels, the player must be for the HunterGhost to chase them.
+// The camera shows 320 x 180, so she starts hunting about when she's on screen.
+export const HUNTER_CHASE_RANGE = 120;
+// How fast the HunterGhost moves. Faster than the other ghosts (22), slower
+// than the player (70), so the player can always run away.
+export const HUNTER_SPEED = 34;
 
 // How fast a ghost fades in when the beam finds it, and out when it leaves,
 // in full fades per second.

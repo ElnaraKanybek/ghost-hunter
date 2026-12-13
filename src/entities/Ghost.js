@@ -12,6 +12,7 @@ import {
 } from "@src/config.js";
 import { GhostStateName, ImageName } from "@src/enums.js";
 import { randomBetween } from "@src/random.js";
+import GhostChaseState from "@src/states/ghost/GhostChaseState.js";
 import GhostFleeState from "@src/states/ghost/GhostFleeState.js";
 import GhostWanderState from "@src/states/ghost/GhostWanderState.js";
 import TileMap from "@src/systems/TileMap.js";
@@ -94,6 +95,10 @@ export default class Ghost extends Actor {
 		this.stateMachine.add(
 			GhostStateName.Flee,
 			new GhostFleeState(services, this),
+		);
+		this.stateMachine.add(
+			GhostStateName.Chase,
+			new GhostChaseState(services, this),
 		);
 		this.stateMachine.change(this.stateName);
 	}

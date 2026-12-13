@@ -1,4 +1,3 @@
-import Vector from "@lib/Vector.js";
 import GhostState from "./GhostState.js";
 
 /**
@@ -8,11 +7,15 @@ import GhostState from "./GhostState.js";
  */
 const ESCAPE_TURNS = [0, 0.5, -0.5, 1, -1, 1.6, -1.6, 2.1, -2.1, 2.6, -2.6];
 
-/** How far ahead, in pixels, a direction must be clear to count as a way out. */
-const LOOK_AHEAD = 24;
-
 /** Seconds to keep a chosen direction before looking again, so it doesn't jitter. */
 const COMMIT_TIME = 0.35;
+
+/**
+ * Seconds to keep a wide escape (about 90° or more off "away"). Long enough
+ * to actually get out of a corner; with a short commit it slid out, turned
+ * back toward "away", and slid straight back in.
+ */
+const ESCAPE_COMMIT_TIME = 1;
 
 /**
  * Runs from the player. Instead of only running straight away (which drives
@@ -54,41 +57,18 @@ export default class GhostFleeState extends GhostState {
 	}
 
 	/**
-	 * Takes the first open direction in ESCAPE_TURNS. If every direction is
-	 * blocked, it keeps running straight away and slides along the wall.
+	 * Takes the open direction closest to straight away from the player. If
+	 * every direction is blocked, it keeps running straight away and slides
+	 * along the wall.
 	 *
 	 * @returns {void}
 	 */
 	pickHeading() {
-		const ghost = this.ghost.center;
-		const player = this.ghost.player.center;
-		const away = Math.atan2(ghost.y - player.y, ghost.x - player.x);
+		const away = this.angleToPlayer() + Math.PI;
 
-		const turn = ESCAPE_TURNS.find((offset) => this.isOpen(away + offset));
-		this.heading = away + (turn ?? 0);
-		this.commitTimer = COMMIT_TIME;
-	}
+		this.heading = this.findOpenHeading(away, ESCAPE_TURNS);
 
-	/**
-	 * Checks a few points along a direction, so a wall halfway counts as blocked.
-	 *
-	 * @param {number} angle Direction to check, in radians.
-	 * @returns {boolean} Whether the ghost could move LOOK_AHEAD pixels that way.
-	 */
-	isOpen(angle) {
-		const { position } = this.ghost;
-
-		for (let step = 6; step <= LOOK_AHEAD; step += 6) {
-			const ahead = new Vector(
-				position.x + Math.cos(angle) * step,
-				position.y + Math.sin(angle) * step,
-			);
-
-			if (!this.ghost.canOccupy(ahead)) {
-				return false;
-			}
-		}
-
-		return true;
+		const turn = Math.abs(this.heading - away);
+		this.commitTimer = turn >= 1.5 ? ESCAPE_COMMIT_TIME : COMMIT_TIME;
 	}
 }

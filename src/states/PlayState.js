@@ -17,6 +17,7 @@ import {
 	HIT_SHAKE_MAGNITUDE,
 } from "@src/config.js";
 import Ghost from "@src/entities/Ghost.js";
+import HunterGhost from "@src/entities/HunterGhost.js";
 import Player from "@src/entities/Player.js";
 import ShyGhost from "@src/entities/ShyGhost.js";
 import WispGhost from "@src/entities/WispGhost.js";
@@ -95,13 +96,16 @@ export default class PlayState extends State {
 		this.flashlight = new Flashlight(player, this.game);
 		this.darkness = new DarknessRenderer(map.width, map.height);
 		this.ambientSounds = new AmbientSounds(this.game);
-		// Every other ghost is shy for now; the level picks each ghost's
-		// type once all three exist.
-		this.ghosts = map.ghostStarts.map((tile, index) =>
-			index % 2 === 0
+		// Temporary mix until the level says which ghost goes where:
+		// wisp, shy, wisp, shy, and the maid last.
+		this.ghosts = map.ghostStarts.map((tile, index) => {
+			if (index === map.ghostStarts.length - 1) {
+				return new HunterGhost(this.game, map, tile, player);
+			}
+			return index % 2 === 0
 				? new WispGhost(this.game, map, tile, player)
-				: new ShyGhost(this.game, map, tile, player),
-		);
+				: new ShyGhost(this.game, map, tile, player);
+		});
 		this.totalGhosts = this.ghosts.length;
 		this.capturedGhosts = 0;
 		this.cryCooldown = 0;

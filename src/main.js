@@ -23,6 +23,7 @@ import GameOverState from "./states/GameOverState.js";
 import InstructionsState from "./states/InstructionsState.js";
 import PlayState from "./states/PlayState.js";
 import TitleScreenState from "./states/TitleScreenState.js";
+import WarningState from "./states/WarningState.js";
 import WinState from "./states/WinState.js";
 
 const game = new Game(
@@ -34,6 +35,7 @@ const game = new Game(
 
 game.addState(StateName.TitleScreen, TitleScreenState);
 game.addState(StateName.Instructions, InstructionsState);
+game.addState(StateName.Warning, WarningState);
 game.addState(StateName.Play, PlayState);
 game.addState(StateName.Win, WinState);
 game.addState(StateName.GameOver, GameOverState);

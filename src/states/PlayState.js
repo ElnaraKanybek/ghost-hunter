@@ -3,11 +3,7 @@ import Particle from "@lib/Particle.js";
 import ParticleSystem from "@lib/ParticleSystem.js";
 import State from "@lib/State.js";
 import Vector from "@lib/Vector.js";
-import {
-	GHOST_CRY_SOUNDS,
-	GHOST_LAUGH_SOUNDS,
-	MusicTracks,
-} from "@src/assets.js";
+import { PLAY_TRACKS } from "@src/assets.js";
 import {
 	CAPTURE_PARTICLES,
 	DEBUG_TOGGLE_KEY,
@@ -15,6 +11,8 @@ import {
 	HEARTBEAT_INTERVAL,
 	HIT_SHAKE_DURATION,
 	HIT_SHAKE_MAGNITUDE,
+	HUNTER_MIN_SPAWN_DISTANCE,
+	TILE_SIZE,
 } from "@src/config.js";
 import Ghost from "@src/entities/Ghost.js";
 import HunterGhost from "@src/entities/HunterGhost.js";
@@ -33,6 +31,13 @@ import Hud from "@src/ui/Hud.js";
 
 /** The white of the capture burst, matching the capture bar. */
 const CAPTURE_COLOUR = { r: 255, g: 255, b: 255 };
+
+/**
+ * The background track the last game played. Each game picks a random track
+ * that isn't this one, so the music changes every game and on every refresh.
+ * @type {MusicTrack | null}
+ */
+let lastTrack = null;
 
 /**
  * Runs the game: the player sweeps the flashlight through the dark mansion
@@ -96,22 +101,52 @@ export default class PlayState extends State {
 		this.flashlight = new Flashlight(player, this.game);
 		this.darkness = new DarknessRenderer(map.width, map.height);
 		this.ambientSounds = new AmbientSounds(this.game);
-		// Temporary mix until the level says which ghost goes where:
-		// wisp, shy, wisp, shy, and the maid last.
-		this.ghosts = map.ghostStarts.map((tile, index) => {
-			if (index === map.ghostStarts.length - 1) {
-				return new HunterGhost(this.game, map, tile, player);
-			}
-			return index % 2 === 0
-				? new WispGhost(this.game, map, tile, player)
-				: new ShyGhost(this.game, map, tile, player);
-		});
+		// Wisps and shy ghosts take turns at the level's ghost starts; the
+		// maid appears somewhere new each game.
+		this.ghosts = [
+			...map.ghostStarts
+				.slice(0, -1)
+				.map((tile, index) =>
+					index % 2 === 0
+						? new WispGhost(this.game, map, tile, player)
+						: new ShyGhost(this.game, map, tile, player),
+				),
+			new HunterGhost(this.game, map, findMaidSpawn(map, player), player),
+		];
 		this.totalGhosts = this.ghosts.length;
 		this.capturedGhosts = 0;
 		this.cryCooldown = 0;
 		this.heartbeatTimer = 0;
 		this.particles = new ParticleSystem();
-		this.game.music.play(MusicTracks.Play);
+		lastTrack = pickRandom(PLAY_TRACKS.filter((track) => track !== lastTrack));
+		this.game.music.play(lastTrack);
+
+		// Retrying from game over can start a game while the death sting is
+		// still ringing, so cut it.
+		this.game.sounds.stop(SoundName.PlayerDeath);
+	}
+
+	/**
+	 * Silences the ghosts and every other gameplay sound on the way out, so
+	 * nothing but the death sting follows the player onto the end screen.
+	 *
+	 * @returns {void}
+	 */
+	exit() {
+		for (const ghost of this.ghosts) {
+			ghost.silence();
+		}
+
+		// Cut every sound the round started, like a ghost's laugh on the last
+		// hit, the heartbeat or a floor creak, so only the death sting carries
+		// on into the end screen.
+		for (const name of Object.values(SoundName)) {
+			if (name !== SoundName.PlayerDeath) {
+				this.game.sounds.stop(name);
+			}
+		}
+
+		super.exit();
 	}
 
 	/**
@@ -146,15 +181,20 @@ export default class PlayState extends State {
 			ghost.update(dt);
 
 			// The ghost cries out the moment the beam catches it.
-			if (ghost.isLit && !wasLit && this.cryCooldown === 0) {
-				this.game.sounds.play(pickRandom(GHOST_CRY_SOUNDS));
+			if (
+				ghost.isLit &&
+				!wasLit &&
+				this.cryCooldown === 0 &&
+				ghost.crySounds.length > 0
+			) {
+				this.game.sounds.play(pickRandom(ghost.crySounds));
 				this.cryCooldown = GHOST_CRY_COOLDOWN;
 			}
 
 			if (ghost.isCaptured) {
 				this.captureGhost(ghost);
 			} else if (isAABBCollision(ghost.getHurtbox(), player.getHurtbox())) {
-				this.hurtPlayer(player);
+				this.hurtPlayer(player, ghost);
 			}
 		}
 
@@ -164,33 +204,31 @@ export default class PlayState extends State {
 		this.updateHeartbeat(dt, player);
 
 		if (player.health <= 0) {
-			stateMachine.change(StateName.GameOver, this.result);
+			this.game.sounds.play(SoundName.PlayerDeath);
+			stateMachine.change(StateName.GameOver);
 		} else if (this.capturedGhosts === this.totalGhosts) {
-			stateMachine.change(StateName.Win, this.result);
+			stateMachine.change(StateName.Win);
 		}
-	}
-
-	/** @returns {EndScreenProps} How the round went, for the end screens. */
-	get result() {
-		return { captured: this.capturedGhosts, total: this.totalGhosts };
 	}
 
 	/**
 	 * Takes a heart, unless the player was hit a moment ago. Overlapping lasts
 	 * many frames, so the damage cooldown in Player stops one touch from
-	 * emptying every heart.
+	 * emptying every heart. Each ghost type plays its own hit sound.
 	 *
 	 * @param {Player} player The player.
+	 * @param {Ghost} ghost The ghost that touched them.
 	 * @returns {void}
 	 */
-	hurtPlayer(player) {
+	hurtPlayer(player, ghost) {
 		if (!player.takeDamage()) {
 			return;
 		}
 
 		const { sounds, screenShake } = this.game;
 		sounds.play(SoundName.PlayerHurt);
-		sounds.play(pickRandom(GHOST_LAUGH_SOUNDS));
+		sounds.play(pickRandom(ghost.hitSounds));
+		ghost.onHitPlayer();
 		screenShake.start(HIT_SHAKE_DURATION, HIT_SHAKE_MAGNITUDE);
 	}
 
@@ -225,7 +263,8 @@ export default class PlayState extends State {
 		const { x, y } = ghost.center;
 
 		this.capturedGhosts++;
-		this.game.sounds.play(SoundName.GhostVanish);
+		ghost.silence();
+		this.game.sounds.play(ghost.captureSound);
 
 		// Spread evenly around a circle so it reads as a "pop", each at a
 		// random speed.
@@ -273,7 +312,10 @@ export default class PlayState extends State {
 		}
 
 		// Everything above is dimmed unless the beam is on it.
-		darkness.render(context, flashlight, map.lights);
+		const glows = this.ghosts
+			.map((ghost) => ghost.glow)
+			.filter((glow) => glow !== null);
+		darkness.render(context, flashlight, map.lights, glows);
 
 		// Drawn after the darkness, so capture bursts glow in the dark.
 		this.particles.render(context);
@@ -302,4 +344,34 @@ export default class PlayState extends State {
 			),
 		});
 	}
+}
+
+/**
+ * Picks a random floor tile for the ghost maid, far enough from the player
+ * that she doesn't start on top of them. Falls back to the level's last ghost
+ * start if no random tile works.
+ *
+ * @param {TileMap} map The mansion.
+ * @param {Player} player The player.
+ * @returns {Point} Top-left of the tile, in pixels.
+ */
+function findMaidSpawn(map, player) {
+	for (let attempt = 0; attempt < 300; attempt++) {
+		const tile = {
+			x: Math.floor(Math.random() * map.cols) * TILE_SIZE,
+			y: Math.floor(Math.random() * map.rows) * TILE_SIZE,
+		};
+		// Same body a ghost has on that tile: 16 x 18 at the tile's corner.
+		const fits = map.isAreaOpen({ ...tile, width: 16, height: 18 });
+		const distance = Math.hypot(
+			tile.x + 8 - player.center.x,
+			tile.y + 9 - player.center.y,
+		);
+
+		if (fits && distance >= HUNTER_MIN_SPAWN_DISTANCE) {
+			return tile;
+		}
+	}
+
+	return map.ghostStarts[map.ghostStarts.length - 1];
 }

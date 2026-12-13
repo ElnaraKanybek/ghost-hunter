@@ -101,9 +101,36 @@ export const HUNTER_DODGES = 2;
 export const HUNTER_TIRED_TIME = 6;
 // How fast a ghost sidesteps out of the beam.
 export const GHOST_EVADE_SPEED = 45;
+
+/**
+ * Seconds she keeps sidestepping after leaving the beam, so she clears its
+ * edge instead of slipping in and out of it.
+ */
+export const HUNTER_EVADE_HOLD = 0.3;
 // How visible the HunterGhost stays in the dark, from 0 to 1. Enough to see
 // her coming, so the player can react, but she's only clear in the beam.
 export const HUNTER_MIN_VISIBILITY = 0.35;
+// Within this many pixels a chasing ghost stops going around the beam and
+// lunges straight at the player.
+export const GHOST_LUNGE_RANGE = 48;
+// How close, in pixels, the maid must be for the player to hear her murmur
+// and her lullaby.
+export const HUNTER_NEARBY_RANGE = 220;
+// Shortest and longest wait, in seconds, between her murmurs.
+export const HUNTER_MURMUR_MIN_GAP = 6;
+export const HUNTER_MURMUR_MAX_GAP = 11;
+// Seconds after she speaks before a less important line can play, so her
+// lines don't pile up. Dodging, tiring and lunging cut in anyway.
+export const HUNTER_VOICE_COOLDOWN = 3;
+// Seconds the maid backs off after taking a heart, so she can't take the
+// next one the moment the player's invincibility ends.
+export const HUNTER_HIT_COOLDOWN = 3;
+// The red light the maid gives off, like the player's own glow but red, so
+// she reads as dangerous. Colour as "r, g, b" for rgba().
+export const HUNTER_GLOW_RADIUS = 30;
+export const HUNTER_GLOW_COLOR = "220, 20, 30";
+// How far, in pixels, the maid spawns from the player at least.
+export const HUNTER_MIN_SPAWN_DISTANCE = 260;
 
 // How fast a ghost fades in when the beam finds it, and out when it leaves,
 // in full fades per second.
@@ -128,3 +155,9 @@ export const HEARTBEAT_INTERVAL = 1.1;
 // Screen shake when a ghost touches the player: seconds, then pixels.
 export const HIT_SHAKE_DURATION = 0.35;
 export const HIT_SHAKE_MAGNITUDE = 4;
+
+/** Seconds the headphones warning takes to fade in, and again to fade out. */
+export const WARNING_FADE_TIME = 1;
+
+/** Seconds the headphones warning stays fully shown. */
+export const WARNING_HOLD_TIME = 3;

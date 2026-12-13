@@ -62,11 +62,12 @@ stateDiagram-v2
     [*] --> Title
     Title --> Instructions: Enter on Instructions
     Instructions --> Title: Escape
-    Title --> Play: Enter on Play
+    Title --> Warning: Enter on Play
+    Warning --> Play: after 5 s, or Enter
     Play --> Win: every ghost captured
     Play --> GameOver: health == 0
     Win --> Title: Enter
-    GameOver --> Title: Enter
+    GameOver --> Play: Enter to retry
 ```
 
 ### Ghost entity states
@@ -124,7 +125,7 @@ The health hearts sit in the top left and the ghost counter in the top right, so
 
 - Title screen background (`background.png`): generated with ChatGPT (OpenAI). 
 - Instructions pages (`instructions-1.png` to `instructions-4.png`): generated with ChatGPT (OpenAI).
-- Game over and win screens (`game-over.png`, `win.png`): generated with ChatGPT (OpenAI). 
+- Game over and win screens (`game-over.jpg`, `win.jpg`): generated with Gemini (Google). 
 
 ### ✏️ Fonts
 
@@ -134,12 +135,19 @@ The health hearts sit in the top left and the ghost counter in the top right, so
 ### 🔊 Sounds
 
 - Play music: [Creepy Ambient Loop](https://opengameart.org/node/167286) by epb9000, licensed CC0.
+- Play music 2: Dark Ambience Loop by Iwan Gabovitch qubodup.net ([OpenGameArt](https://opengameart.org/content/dark-ambience-loop)), licensed CC-BY 3.0. Converted to .ogg and turned down.
+- Win music: [Cathedral in the forest](https://opengameart.org/node/143245) by congusbongus, licensed CC0.
 - Title music: [Ambient Horror Track 01](https://opengameart.org/content/ambient-horror-track-01) by Cleyton Kauffman, licensed CC0.
 - UI sounds: [Interface Sounds](https://kenney.nl/assets/interface-sounds) by Kenney, licensed CC0.
 - Footsteps and other gameplay sounds: [RPG Audio](https://kenney.nl/assets/rpg-audio), [Impact Sounds](https://kenney.nl/assets/impact-sounds) and [Sci-Fi Sounds](https://kenney.nl/assets/sci-fi-sounds) by Kenney, licensed CC0.
 - Ghost moans: [Ghost Monster Voice Moaning & Growling](https://opengameart.org/content/ghost-monster-voice-moaning-growling) by qubodup, CC0.
 - Ghost cries: [Ghost Voice Pack](https://opengameart.org/content/ghost-voice-pack) by Sorth, CC0.
 - Ghost vanishing: [Ghost](https://opengameart.org/content/ghost) by Ogrebane, CC0.
+- Ghost maid's voice: female ghost wails and calls by [AlesiaDavina](https://alesiadavina.itch.io/), royalty-free, no credit required. Trimmed, levelled and converted to .ogg.
+- Ghost maid's chase sound: [Scary High-pitched Ghost](https://opengameart.org/content/scary-high-pitched-ghost) by Fupi, CC0. A 6 s stretch, looped.
+- Player death sting: `abyss.ogg` from [String and piano horror stings](https://opengameart.org/node/143241) by congusbongus, CC0.
+- Ghost maid's death scream: [Screams](https://opengameart.org/node/131040) on OpenGameArt, CC0. Two of the four screams layered, slowed down and given an echo to sound monstrous.
+- Ghost maid's lullaby: ["Creepy Lullaby, A.wav"](https://freesound.org/people/InspectorJ/sounds/412224/) by InspectorJ (www.jshaw.co.uk) of Freesound.org, licensed CC BY 4.0.
 
 ## 📦 Code Packages
 

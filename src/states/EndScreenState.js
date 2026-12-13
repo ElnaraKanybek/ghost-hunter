@@ -1,26 +1,16 @@
 import Input from "@lib/Input.js";
 import State from "@lib/State.js";
 import { CANVAS_HEIGHT, CANVAS_WIDTH } from "@src/config.js";
-import { FontName, SoundName, StateName } from "@src/enums.js";
-import drawButtonFrame from "@src/ui/drawButtonFrame.js";
-
-// Layout over the end-screen images: their lower half is left empty for this.
-const RESULT_Y = 228;
-const BUTTON_Y = 268;
-const BUTTON_WIDTH = 154;
-const BUTTON_HEIGHT = 28;
+import { SoundName, StateName } from "@src/enums.js";
 
 /**
- * Shared Win and Game Over screen: a full-screen image, how many ghosts were
- * captured, and a Title button. Enter returns to the title. Subclasses only
- * say which image to show.
+ * Shared Win and Game Over screen: a full-screen image, which already has its
+ * own "Press Enter" written on it. Enter returns to the title. Subclasses say
+ * which image to show, and can change where Enter goes.
  *
- * @extends {State<EndScreenProps>}
+ * @extends {State<unknown>}
  */
 export default class EndScreenState extends State {
-	/** @type {EndScreenProps} */
-	result = { captured: 0, total: 0 };
-
 	/**
 	 * The image filling the screen. Each subclass overrides this.
 	 *
@@ -30,16 +20,31 @@ export default class EndScreenState extends State {
 		throw new Error("An end screen must say which image it shows.");
 	}
 
+	/** @returns {string} The StateName that Enter opens. */
+	get nextState() {
+		return StateName.TitleScreen;
+	}
+
+	/** @returns {MusicTrack | null} Music to play here, or null for silence. */
+	get musicTrack() {
+		return null;
+	}
+
 	/**
-	 * Stops the gameplay music and remembers the result to show.
+	 * Swaps the gameplay music for this screen's track, or for silence.
 	 *
-	 * @param {EndScreenProps} props Ghosts captured and how many there were.
+	 * @param {unknown} props Transition data (unused).
 	 * @returns {void}
 	 */
 	enter(props) {
 		super.enter(props);
-		this.result = props;
-		this.game.music.stop();
+		const track = this.musicTrack;
+
+		if (track) {
+			this.game.music.play(track);
+		} else {
+			this.game.music.stop();
+		}
 	}
 
 	/**
@@ -51,7 +56,7 @@ export default class EndScreenState extends State {
 
 		if (input.isKeyPressed(Input.KEYS.ENTER)) {
 			sounds.play(SoundName.MenuSelect);
-			stateMachine.change(StateName.TitleScreen);
+			stateMachine.change(this.nextState);
 		}
 	}
 
@@ -62,25 +67,12 @@ export default class EndScreenState extends State {
 	render(context) {
 		context.save();
 
+		// The images are large paintings, so they're scaled down smoothly.
+		// Pixel-art mode turns smoothing off.
 		context.imageSmoothingEnabled = true;
 		this.game.images
 			.get(this.backgroundImage)
 			.render(context, 0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
-
-		context.textAlign = "center";
-		context.textBaseline = "middle";
-
-		context.font = `10px ${FontName.Hud}`;
-		context.fillStyle = "white";
-		context.fillText(
-			`Ghosts captured: ${this.result.captured} / ${this.result.total}`,
-			CANVAS_WIDTH / 2,
-			RESULT_Y,
-		);
-
-		drawButtonFrame(context, BUTTON_Y, BUTTON_WIDTH, BUTTON_HEIGHT);
-		context.font = `14px ${FontName.Menu}`;
-		context.fillText("Title", CANVAS_WIDTH / 2, BUTTON_Y);
 
 		context.restore();
 	}

@@ -3,6 +3,7 @@
 export const StateName = {
 	TitleScreen: "title-screen",
 	Instructions: "instructions",
+	Warning: "warning",
 	Play: "play",
 	Win: "win",
 	GameOver: "game-over",
@@ -45,6 +46,8 @@ export const ImageName = {
 export const SoundName = {
 	TitleMusic: "title-music",
 	PlayMusic: "play-music",
+	PlayMusic2: "play-music-2",
+	WinMusic: "win-music",
 	MenuMove: "menu-move",
 	MenuSelect: "menu-select",
 	GhostVanish: "ghost-vanish",
@@ -52,6 +55,7 @@ export const SoundName = {
 	GhostLaugh2: "ghost-laugh-2",
 	Heartbeat: "heartbeat",
 	PlayerHurt: "player-hurt",
+	PlayerDeath: "player-death",
 	FlashlightFlicker: "flashlight-flicker",
 	GhostCry1: "ghost-cry-1",
 	GhostCry2: "ghost-cry-2",
@@ -67,6 +71,20 @@ export const SoundName = {
 	FloorCreak3: "floor-creak-3",
 	DistantDoorClose: "distant-door-close",
 	DistantDoorOpen: "distant-door-open",
+	MaidAlert1: "maid-alert-1",
+	MaidAlert2: "maid-alert-2",
+	MaidAlert3: "maid-alert-3",
+	MaidWail: "maid-wail",
+	MaidChaseLoop: "maid-chase-loop",
+	MaidLullaby: "maid-lullaby",
+	MaidDodge1: "maid-dodge-1",
+	MaidDodge2: "maid-dodge-2",
+	MaidDodge3: "maid-dodge-3",
+	MaidTired1: "maid-tired-1",
+	MaidTired2: "maid-tired-2",
+	MaidNearby1: "maid-nearby-1",
+	MaidNearby2: "maid-nearby-2",
+	MaidCaptured: "maid-captured",
 };
 
 /**

@@ -43,6 +43,15 @@ declare global {
 	/** One of the states a ghost can be in. */
 	type GhostStateNames = GhostStates[keyof GhostStates];
 
+	/** A coloured light a ghost gives off through the darkness. */
+	type Glow = {
+		x: number;
+		y: number;
+		radius: number;
+		/** Colour as "r, g, b", for rgba(). */
+		color: string;
+	};
+
 	/** A position in pixels, used by the map, the actors and the flashlight. */
 	type Point = {
 		x: number;
@@ -107,12 +116,6 @@ declare global {
 	/** A wall decoration, like a window. col and row are its upper wall-face tile. */
 	type FeaturePlacement = TilePosition & {
 		name: string;
-	};
-
-	/** What PlayState tells the Win and Game Over screens. */
-	type EndScreenProps = {
-		captured: number;
-		total: number;
 	};
 
 	/** Everything needed to build one level. */

@@ -1,5 +1,5 @@
 import Vector from "@lib/Vector.js";
-import { TILE_SIZE } from "@src/config.js";
+import { GHOST_LUNGE_RANGE, TILE_SIZE } from "@src/config.js";
 import GhostState from "./GhostState.js";
 
 /**
@@ -13,9 +13,6 @@ const BEAM_MARGIN = 0.7;
 
 /** How far off course, in radians (about 55°), she swings to come in from the side. */
 const SWING = 0.95;
-
-/** Within this many pixels she stops swinging around the beam and lunges. */
-const LUNGE_RANGE = 48;
 
 /** Seconds between path searches, so it doesn't search every frame. */
 const REPATH_TIME = 0.25;
@@ -98,7 +95,7 @@ export default class GhostChaseState extends GhostState {
 	 * @returns {number} Direction to go, in radians.
 	 */
 	avoidBeam(goal) {
-		if (!this.ghost.avoidsBeam || this.distanceToPlayer() < LUNGE_RANGE) {
+		if (!this.ghost.avoidsBeam || this.distanceToPlayer() < GHOST_LUNGE_RANGE) {
 			return goal;
 		}
 

@@ -1,17 +1,40 @@
 import Animation from "@lib/Animation.js";
 import Sprite from "@lib/Sprite.js";
 import {
+	MAID_ALERT_SOUNDS,
+	MAID_DODGE_SOUNDS,
+	MAID_HIT_SOUNDS,
+	MAID_NEARBY_SOUNDS,
+	MAID_TIRED_SOUNDS,
+	MAID_VOICE_SOUNDS,
+} from "@src/assets.js";
+import {
 	HUNTER_CHASE_RANGE,
 	HUNTER_DODGES,
 	HUNTER_DRAW_SCALE,
+	HUNTER_EVADE_HOLD,
+	HUNTER_GLOW_COLOR,
+	HUNTER_GLOW_RADIUS,
+	HUNTER_HIT_COOLDOWN,
 	HUNTER_MIN_VISIBILITY,
+	HUNTER_MURMUR_MAX_GAP,
+	HUNTER_MURMUR_MIN_GAP,
+	HUNTER_NEARBY_RANGE,
 	HUNTER_REACTION_TIME,
 	HUNTER_SPEED,
 	HUNTER_TIRED_TIME,
+	HUNTER_VOICE_COOLDOWN,
 } from "@src/config.js";
-import { GhostStateName, ImageName } from "@src/enums.js";
+import { GhostStateName, ImageName, SoundName } from "@src/enums.js";
+import { pickRandom, randomBetween } from "@src/random.js";
 import TileMap from "@src/systems/TileMap.js";
 import Ghost from "./Ghost.js";
+
+/** Seconds she must go without hunting before spotting the player is "new" again. */
+const FRESH_HUNT_TIME = 5;
+
+/** Seconds the chase squeal keeps playing after she stops hunting. */
+const CHASE_LOOP_LINGER_TIME = 2;
 
 /** Size of one frame on the ghost maid sheet. */
 const FRAME_SIZE = 28;
@@ -49,6 +72,21 @@ export default class HunterGhost extends Ghost {
 
 	/** Seconds left tired, when she can't dodge. */
 	tiredTimer = 0;
+
+	/** Seconds left backing off after she took a heart. */
+	retreatTimer = 0;
+
+	/** Seconds she keeps dodging after the beam leaves her. */
+	evadeHold = 0;
+
+	/** Seconds until a less important line can play. */
+	voiceCooldown = 0;
+
+	/** Seconds until she murmurs again while drifting nearby. */
+	murmurTimer = randomBetween(HUNTER_MURMUR_MIN_GAP, HUNTER_MURMUR_MAX_GAP);
+
+	/** Seconds since she last chased or dodged, so she only cries out on a fresh hunt. */
+	calmTime = Infinity;
 
 	/**
 	 * Same as any ghost, but drawn with the Gravewood ghost maid sheet, which
@@ -114,11 +152,157 @@ export default class HunterGhost extends Ghost {
 	 * @returns {void}
 	 */
 	update(dt) {
+		this.retreatTimer = Math.max(0, this.retreatTimer - dt);
+		this.evadeHold = Math.max(0, this.evadeHold - dt);
+		const wasTired = this.isTired;
+		const previousState = this.stateName;
 		this.updateStamina(dt);
 
 		const before = { x: this.position.x, y: this.position.y };
 		super.update(dt);
 		this.faceMovement(this.position.x - before.x, this.position.y - before.y);
+		this.updateVoice(dt, previousState, wasTired);
+		this.updateLoops();
+	}
+
+	/**
+	 * Gives her a voice of her own: she cries out when she spots the player,
+	 * snaps when she dodges the beam, howls when she tires, and murmurs now
+	 * and then while she drifts nearby unseen.
+	 *
+	 * @param {number} dt Elapsed seconds.
+	 * @param {GhostStateNames} previousState State she was in before this update.
+	 * @param {boolean} wasTired Whether she was tired before this update.
+	 * @returns {void}
+	 */
+	updateVoice(dt, previousState, wasTired) {
+		this.voiceCooldown = Math.max(0, this.voiceCooldown - dt);
+		const state = this.stateName;
+		const distance = this.distanceToPlayer();
+		const wasCalm = this.calmTime >= FRESH_HUNT_TIME;
+
+		this.calmTime =
+			state === GhostStateName.Chase || state === GhostStateName.Evade
+				? 0
+				: this.calmTime + dt;
+
+		if (this.isTired && !wasTired) {
+			this.say(MAID_TIRED_SOUNDS, true);
+		} else if (state === GhostStateName.Evade && previousState !== state) {
+			this.say(MAID_DODGE_SOUNDS, true);
+		} else if (state === GhostStateName.Chase && wasCalm) {
+			this.say(MAID_ALERT_SOUNDS);
+		} else if (
+			state === GhostStateName.Wander &&
+			!this.isLit &&
+			distance < HUNTER_NEARBY_RANGE
+		) {
+			this.murmurTimer -= dt;
+			if (this.murmurTimer <= 0) {
+				this.say(MAID_NEARBY_SOUNDS);
+				this.murmurTimer = randomBetween(
+					HUNTER_MURMUR_MIN_GAP,
+					HUNTER_MURMUR_MAX_GAP,
+				);
+			}
+		}
+	}
+
+	/**
+	 * Plays one of her lines, cutting off whatever she was saying. A line
+	 * that doesn't interrupt waits out HUNTER_VOICE_COOLDOWN instead.
+	 *
+	 * @param {string[]} sounds Lines to pick from at random.
+	 * @param {boolean} [interrupt=false] Whether it may cut in during the cooldown.
+	 * @returns {void}
+	 */
+	say(sounds, interrupt = false) {
+		if (!interrupt && this.voiceCooldown > 0) {
+			return;
+		}
+
+		this.stopVoice();
+		this.services.sounds.play(pickRandom(sounds));
+		this.voiceCooldown = HUNTER_VOICE_COOLDOWN;
+	}
+
+	/** Stops whatever she's saying, but not her lullaby. @returns {void} */
+	stopVoice() {
+		for (const name of MAID_VOICE_SOUNDS) {
+			this.services.sounds.stop(name);
+		}
+	}
+
+	/** Stops whatever she's saying and both of her loops. @returns {void} */
+	silence() {
+		this.stopVoice();
+		this.services.sounds.stop(SoundName.MaidChaseLoop);
+		this.services.sounds.stop(SoundName.MaidLullaby);
+	}
+
+	/**
+	 * Her two loops. While she hunts the player (and for a moment after), a
+	 * high-pitched squeal plays, so they hear her coming before they see her.
+	 * While she's close but not hunting, her lullaby plays instead, a warning
+	 * that she's somewhere nearby. A looping sound only plays one copy, so
+	 * calling play() every frame is safe.
+	 *
+	 * @returns {void}
+	 */
+	updateLoops() {
+		const { sounds } = this.services;
+		const isHunting = this.calmTime < CHASE_LOOP_LINGER_TIME;
+		const isNearby =
+			!isHunting && this.distanceToPlayer() < HUNTER_NEARBY_RANGE;
+
+		if (isHunting) {
+			sounds.play(SoundName.MaidChaseLoop);
+		} else {
+			sounds.stop(SoundName.MaidChaseLoop);
+		}
+
+		if (isNearby) {
+			sounds.play(SoundName.MaidLullaby);
+		} else {
+			sounds.stop(SoundName.MaidLullaby);
+		}
+	}
+
+	/** @returns {string[]} None: she speaks through updateVoice() instead. */
+	get crySounds() {
+		return [];
+	}
+
+	/** @returns {string[]} Her shrill wail instead of the other ghosts' laugh. */
+	get hitSounds() {
+		return MAID_HIT_SOUNDS;
+	}
+
+	/**
+	 * Her red glow, which the darkness renderer cuts through the dark and
+	 * tints red. It breathes slowly, so it reads as something alive.
+	 *
+	 * @returns {Glow} Where and how she glows.
+	 */
+	get glow() {
+		const pulse = 1 + 0.12 * Math.sin(this.elapsed * 2.5);
+
+		return {
+			x: this.center.x,
+			y: this.center.y,
+			radius: HUNTER_GLOW_RADIUS * pulse,
+			color: HUNTER_GLOW_COLOR,
+		};
+	}
+
+	/** Backs off after taking a heart. @returns {void} */
+	onHitPlayer() {
+		this.retreatTimer = HUNTER_HIT_COOLDOWN;
+	}
+
+	/** @returns {string} Her own dying wail. */
+	get captureSound() {
+		return SoundName.MaidCaptured;
 	}
 
 	/**
@@ -165,7 +349,9 @@ export default class HunterGhost extends Ghost {
 		// stateName is still last frame's state here, so this is the frame
 		// right after a dodge ended.
 		const finishedDodge =
-			this.stateName === GhostStateName.Evade && !this.isLit;
+			this.stateName === GhostStateName.Evade &&
+			!this.isLit &&
+			this.evadeHold <= 0;
 		if (finishedDodge) {
 			this.dodges++;
 		}
@@ -187,16 +373,37 @@ export default class HunterGhost extends Ghost {
 	}
 
 	/**
-	 * In the beam she dodges out of it once she notices, unless she's tired.
-	 * Out of the beam she chases the player when they're close.
+	 * Right after taking a heart she backs away. In the beam she dodges out
+	 * of it once she notices, unless she's tired. Out of the beam she chases
+	 * the player when they're close.
 	 *
 	 * @returns {GhostStateNames} State to be in.
 	 */
 	chooseState() {
+		// Just took a heart: back away from the player until the cooldown ends.
+		if (this.retreatTimer > 0) {
+			return GhostStateName.Flee;
+		}
+
+		const isDodging = this.stateName === GhostStateName.Evade;
+
 		if (this.isLit) {
-			return this.litTime >= HUNTER_REACTION_TIME && !this.isTired
-				? GhostStateName.Evade
-				: GhostStateName.Wander;
+			// Once she's dodging she keeps going, even if the beam catches her
+			// again; the reaction time is only for starting a dodge.
+			if (
+				!this.isTired &&
+				(isDodging || this.litTime >= HUNTER_REACTION_TIME)
+			) {
+				this.evadeHold = HUNTER_EVADE_HOLD;
+				return GhostStateName.Evade;
+			}
+
+			return GhostStateName.Wander;
+		}
+
+		// Just out of the beam: keep sidestepping a moment to clear its edge.
+		if (isDodging && this.evadeHold > 0) {
+			return GhostStateName.Evade;
 		}
 
 		return this.isPlayerInRange()
@@ -206,11 +413,14 @@ export default class HunterGhost extends Ghost {
 
 	/** @returns {boolean} Whether the player is close enough to hunt. */
 	isPlayerInRange() {
+		return this.distanceToPlayer() <= HUNTER_CHASE_RANGE;
+	}
+
+	/** @returns {number} Pixels from her centre to the player's. */
+	distanceToPlayer() {
 		const ghost = this.center;
 		const player = this.player.center;
 
-		return (
-			Math.hypot(player.x - ghost.x, player.y - ghost.y) <= HUNTER_CHASE_RANGE
-		);
+		return Math.hypot(player.x - ghost.x, player.y - ghost.y);
 	}
 }

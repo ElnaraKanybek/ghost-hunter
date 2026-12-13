@@ -8,6 +8,8 @@ const RPG_AUDIO = "./assets/sounds/kenney_rpg-audio/Audio";
 const SCI_FI_AUDIO = "./assets/sounds/kenney_sci-fi-sounds/Audio";
 const GHOST_VOICES = "./assets/sounds/Ghost and Lich Voice Pack";
 const GHOST_MOANS = "./assets/sounds/qubodup-GhostMoans/mp3";
+const MAID_VOICE = "./assets/sounds/AlesiaDavina";
+const MAID_EXTRA = "./assets/sounds/maid-extra";
 
 /**
  * Font assets loaded during game initialization.
@@ -33,15 +35,15 @@ export const imageDefinitions = [
 	},
 	{
 		name: ImageName.GameOverBackground,
-		path: "./assets/images/game-over.png",
-		width: 1672,
-		height: 941,
+		path: "./assets/images/game-over.jpg",
+		width: 1344,
+		height: 756,
 	},
 	{
 		name: ImageName.WinBackground,
-		path: "./assets/images/win.png",
-		width: 1672,
-		height: 941,
+		path: "./assets/images/win.jpg",
+		width: 1344,
+		height: 756,
 	},
 	{
 		name: ImageName.PlayerWalk,
@@ -186,23 +188,73 @@ export const AMBIENT_SOUNDS = [
 	SoundName.DistantDoorOpen,
 ];
 
+/** The ghost maid noticing the player and starting to hunt them. */
+export const MAID_ALERT_SOUNDS = [
+	SoundName.MaidAlert1,
+	SoundName.MaidAlert2,
+	SoundName.MaidAlert3,
+];
+
+/** The ghost maid wailing when she catches the player. */
+export const MAID_HIT_SOUNDS = [SoundName.MaidWail];
+
+/** The ghost maid, annoyed, slipping out of the beam. */
+export const MAID_DODGE_SOUNDS = [
+	SoundName.MaidDodge1,
+	SoundName.MaidDodge2,
+	SoundName.MaidDodge3,
+];
+
+/** The ghost maid howling when she's too tired to dodge. */
+export const MAID_TIRED_SOUNDS = [SoundName.MaidTired1, SoundName.MaidTired2];
+
+/** The ghost maid murmuring nearby while she drifts, unseen. */
+export const MAID_NEARBY_SOUNDS = [
+	SoundName.MaidNearby1,
+	SoundName.MaidNearby2,
+];
+
+/** Every line the ghost maid can say, so a new one can cut off the last. */
+export const MAID_VOICE_SOUNDS = [
+	...MAID_ALERT_SOUNDS,
+	...MAID_HIT_SOUNDS,
+	...MAID_DODGE_SOUNDS,
+	...MAID_TIRED_SOUNDS,
+	...MAID_NEARBY_SOUNDS,
+	SoundName.MaidCaptured,
+];
+
 /**
  * Sound assets loaded during game initialization.
  *
  * @type {readonly SoundDefinition[]}
  */
 export const soundDefinitions = [
-	// The two music files aren't equally loud: the title track measures
+	// The music files aren't equally loud: the title track measures
 	// -19.9 LUFS and creepyloop-v2 -21.3 LUFS (creepyloop.ogg was -27.9, much
-	// too quiet). The play loop gets a little more volume so both sound the same.
+	// too quiet). The play loops get a little more volume so they sound the
+	// same as the title. Dark Ambience Loop was turned down to -21.3 LUFS
+	// when converted to .ogg, so both play loops share one volume.
 	{
 		name: SoundName.TitleMusic,
 		path: "./assets/sounds/Ambient Horror Track 01/ambient_horror_track01.ogg",
 		volume: 0.4,
 	},
+	// The calm loop behind the win screen. It measures -14.0 LUFS, about 6 dB
+	// louder than the title track, so it gets half the volume.
+	{
+		name: SoundName.WinMusic,
+		path: "./assets/sounds/Cathedral_In_The_Forest/forest_2.ogg",
+		volume: 0.2,
+	},
 	{
 		name: SoundName.PlayMusic,
 		path: "./assets/sounds/Creepy_Ambient_Loop/creepyloop-v2.ogg",
+		volume: 0.45,
+	},
+	{
+		name: SoundName.PlayMusic2,
+		path: "./assets/sounds/Dark_Ambience_Loop/dark-ambience-loop.ogg",
 		volume: 0.45,
 	},
 	{ name: SoundName.MenuMove, path: `${RPG_AUDIO}/bookFlip1.ogg`, volume: 0.6 },
@@ -222,6 +274,14 @@ export const soundDefinitions = [
 		name: SoundName.PlayerHurt,
 		path: `${RPG_AUDIO}/doorClose_4.ogg`,
 		volume: 0.8,
+	},
+	// A strings sting when the last heart goes. It swells for about 1.5 s and
+	// rings out over the game over screen (7.5 s). It measures -13.7 LUFS, so
+	// it plays a little quieter.
+	{
+		name: SoundName.PlayerDeath,
+		path: "./assets/sounds/horror-stings/abyss.ogg",
+		volume: 0.45,
 	},
 	// A short electric buzz for the dying bulb. The file is much louder than
 	// the music (-11 vs -21 LUFS), so it plays quietly.
@@ -289,6 +349,61 @@ export const soundDefinitions = [
 		path: `${RPG_AUDIO}/doorOpen_1.ogg`,
 		volume: 0.15,
 	},
+	// The ghost maid's voice (AlesiaDavina). Each clip was trimmed to its
+	// sound, faded out and levelled to -16 LUFS, about as loud as the ghost
+	// cries (-16.3), then converted to .ogg. The murmurs are quieter, since
+	// she's supposed to be heard somewhere nearby, not in your ear.
+	...MAID_ALERT_SOUNDS.map((name) => ({
+		name,
+		path: `${MAID_VOICE}/${name}.ogg`,
+		volume: 0.32,
+	})),
+	{
+		name: SoundName.MaidWail,
+		path: `${MAID_VOICE}/maid-wail.ogg`,
+		volume: 0.4,
+	},
+	// A steady 6 s stretch of Fupi's "Scary High-pitched Ghost" (6.6 s to
+	// 12.6 s of a 23 s build-up), looped while she chases you. It measures
+	// -18 LUFS, a little quieter than her lines, so it gets a bit more volume.
+	{
+		name: SoundName.MaidChaseLoop,
+		path: `${MAID_EXTRA}/maid-chase-loop.ogg`,
+		volume: 0.3,
+		loop: true,
+	},
+	// InspectorJ's "Creepy Lullaby, A", looped quietly while she's close but
+	// not chasing you.
+	{
+		name: SoundName.MaidLullaby,
+		path: `${MAID_EXTRA}/maid-lullaby.ogg`,
+		volume: 0.15,
+		loop: true,
+	},
+	...MAID_DODGE_SOUNDS.map((name) => ({
+		name,
+		path: `${MAID_VOICE}/${name}.ogg`,
+		volume: 0.3,
+	})),
+	...MAID_TIRED_SOUNDS.map((name) => ({
+		name,
+		path: `${MAID_VOICE}/${name}.ogg`,
+		volume: 0.3,
+	})),
+	...MAID_NEARBY_SOUNDS.map((name) => ({
+		name,
+		path: `${MAID_VOICE}/${name}.ogg`,
+		volume: 0.16,
+	})),
+	{
+		// Her death scream, made monstrous from the CC0 "Screams" pack: one
+		// scream layered with itself slowed to 0.62x (deeper and longer) and a
+		// second scream at 0.8x, soft-clipped for grit, with an echo tail.
+		// It measures -11.8 LUFS, so it's the loudest thing a ghost does.
+		name: SoundName.MaidCaptured,
+		path: `${MAID_EXTRA}/maid-death.ogg`,
+		volume: 0.4,
+	},
 	// footstep00.ogg to footstep09.ogg, named footstep-0 to footstep-9.
 	...FOOTSTEP_SOUNDS.map((name, index) => ({
 		name,
@@ -304,4 +419,13 @@ export const soundDefinitions = [
 export const MusicTracks = {
 	Title: { sound: SoundName.TitleMusic },
 	Play: { sound: SoundName.PlayMusic },
+	Play2: { sound: SoundName.PlayMusic2 },
+	Win: { sound: SoundName.WinMusic },
 };
+
+/** The background tracks a game picks from, one per game. */
+export const PLAY_TRACKS = [
+	MusicTracks.Play,
+
+	MusicTracks.Play2,
+];

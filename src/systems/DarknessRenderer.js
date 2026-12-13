@@ -43,9 +43,10 @@ export default class DarknessRenderer {
 	 * @param {CanvasRenderingContext2D} context The game's rendering context.
 	 * @param {Flashlight} flashlight Flashlight whose cone is cut out.
 	 * @param {Point[]} lights Candle flames that glow through the darkness.
+	 * @param {Glow[]} [glows=[]] Coloured lights, like the ghost maid's red glow.
 	 * @returns {void}
 	 */
-	render(context, flashlight, lights) {
+	render(context, flashlight, lights, glows = []) {
 		const darkness = this.context;
 		const { origin, polygon, range, intensity } = flashlight;
 		const seconds = performance.now() / 1000;
@@ -87,6 +88,11 @@ export default class DarknessRenderer {
 			eraseCircle(darkness, light, radius, 0.7);
 		});
 
+		// Coloured glows light up their surroundings a little, like the player's.
+		for (const glow of glows) {
+			eraseCircle(darkness, glow, glow.radius, 0.45);
+		}
+
 		darkness.globalCompositeOperation = "source-over";
 		context.drawImage(this.canvas, 0, 0);
 
@@ -111,6 +117,27 @@ export default class DarknessRenderer {
 				light.y - CANDLE_GLOW_RADIUS,
 				CANDLE_GLOW_RADIUS * 2,
 				CANDLE_GLOW_RADIUS * 2,
+			);
+		}
+
+		// ...and tint it in their own colour, stronger than a candle.
+		for (const glow of glows) {
+			const tint = context.createRadialGradient(
+				glow.x,
+				glow.y,
+				0,
+				glow.x,
+				glow.y,
+				glow.radius,
+			);
+			tint.addColorStop(0, `rgba(${glow.color}, 0.4)`);
+			tint.addColorStop(1, `rgba(${glow.color}, 0)`);
+			context.fillStyle = tint;
+			context.fillRect(
+				glow.x - glow.radius,
+				glow.y - glow.radius,
+				glow.radius * 2,
+				glow.radius * 2,
 			);
 		}
 		context.restore();

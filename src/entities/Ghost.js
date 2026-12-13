@@ -2,6 +2,7 @@ import Animation from "@lib/Animation.js";
 import Sprite from "@lib/Sprite.js";
 import StateMachine from "@lib/StateMachine.js";
 import Vector from "@lib/Vector.js";
+import { GHOST_CRY_SOUNDS, GHOST_LAUGH_SOUNDS } from "@src/assets.js";
 import {
 	CAPTURE_DECAY,
 	CAPTURE_TIME,
@@ -10,7 +11,7 @@ import {
 	GHOST_FLEE_SPEED,
 	GHOST_SPEED,
 } from "@src/config.js";
-import { GhostStateName, ImageName } from "@src/enums.js";
+import { GhostStateName, ImageName, SoundName } from "@src/enums.js";
 import { randomBetween } from "@src/random.js";
 import GhostChaseState from "@src/states/ghost/GhostChaseState.js";
 import GhostEvadeState from "@src/states/ghost/GhostEvadeState.js";
@@ -156,6 +157,55 @@ export default class Ghost extends Actor {
 	 */
 	get avoidsBeam() {
 		return false;
+	}
+
+	/**
+	 * Cries played when the beam first catches the ghost. One plays at random.
+	 *
+	 * @returns {string[]} Sound names, or none for a ghost with its own voice.
+	 */
+	get crySounds() {
+		return GHOST_CRY_SOUNDS;
+	}
+
+	/**
+	 * Sounds played when the ghost touches the player. One plays at random.
+	 *
+	 * @returns {string[]} Sound names.
+	 */
+	get hitSounds() {
+		return GHOST_LAUGH_SOUNDS;
+	}
+
+	/**
+	 * Called when this ghost takes one of the player's hearts. Most ghosts
+	 * carry on as before.
+	 *
+	 * @returns {void}
+	 */
+	onHitPlayer() {}
+
+	/** @returns {string} Sound played when the ghost is captured. */
+	get captureSound() {
+		return SoundName.GhostVanish;
+	}
+
+	/**
+	 * Stops anything the ghost is saying. Normal ghosts don't keep talking,
+	 * so there's nothing to stop.
+	 *
+	 * @returns {void}
+	 */
+	silence() {}
+
+	/**
+	 * A light the ghost gives off through the darkness. Normal ghosts give
+	 * none; the maid glows red.
+	 *
+	 * @returns {Glow | null} The light, or null for none.
+	 */
+	get glow() {
+		return null;
 	}
 
 	/** @returns {number} How much bigger than its frames the ghost is drawn. */

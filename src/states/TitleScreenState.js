@@ -6,7 +6,8 @@ import { FontName, ImageName, SoundName, StateName } from "@src/enums.js";
 
 /** The menu buttons, top to bottom, and the state each one opens. */
 const MENU_OPTIONS = [
-	{ label: "Play", state: StateName.Play, isEnabled: true },
+	// Play shows the headphones warning first, which then starts the game.
+	{ label: "Play", state: StateName.Warning, isEnabled: true },
 	{ label: "Instructions", state: StateName.Instructions, isEnabled: true },
 ];
 

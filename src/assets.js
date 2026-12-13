@@ -62,6 +62,13 @@ export const imageDefinitions = [
 		height: 352,
 	},
 	{
+		// 8 rows (one per direction) of 8 floating frames, 28 x 28 each.
+		name: ImageName.GhostMaid,
+		path: `${GRAVEWOOD}/enemies/ghost_maid/move_sheet.png`,
+		width: 224,
+		height: 224,
+	},
+	{
 		name: ImageName.Parquet,
 		path: `${GRAVEWOOD}/tiles/parquet/tiles_16.png`,
 		width: 96,

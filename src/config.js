@@ -83,11 +83,27 @@ export const SHY_VANISH_COOLDOWN = 4;
 // How fast it flees while invisible, to slip away before it reappears.
 export const SHY_VANISHED_SPEED = 60;
 // How close, in pixels, the player must be for the HunterGhost to chase them.
-// The camera shows 320 x 180, so she starts hunting about when she's on screen.
-export const HUNTER_CHASE_RANGE = 120;
-// How fast the HunterGhost moves. Faster than the other ghosts (22), slower
-// than the player (70), so the player can always run away.
-export const HUNTER_SPEED = 34;
+// The camera shows 320 x 180, so she can start hunting from just off screen.
+export const HUNTER_CHASE_RANGE = 140;
+// How fast the HunterGhost moves. Much faster than the other ghosts (22) and
+// close to the player (70): running only just gets away, lighting her is safer.
+export const HUNTER_SPEED = 46;
+// How much bigger the ghost maid is drawn than her 28 x 28 frames. With the
+// camera's 2x zoom, 1.5 makes each of her pixels exactly 3 screen pixels.
+export const HUNTER_DRAW_SCALE = 1.5;
+// Seconds the beam must be on the HunterGhost before she notices and dodges
+// out of it.
+export const HUNTER_REACTION_TIME = 0.8;
+// How many times she dodges out of the beam before she tires out.
+export const HUNTER_DODGES = 2;
+// Seconds she stays tired: she can't dodge, so this is the window to catch
+// her. Longer than CAPTURE_TIME, so a steady beam always gets her.
+export const HUNTER_TIRED_TIME = 6;
+// How fast a ghost sidesteps out of the beam.
+export const GHOST_EVADE_SPEED = 45;
+// How visible the HunterGhost stays in the dark, from 0 to 1. Enough to see
+// her coming, so the player can react, but she's only clear in the beam.
+export const HUNTER_MIN_VISIBILITY = 0.35;
 
 // How fast a ghost fades in when the beam finds it, and out when it leaves,
 // in full fades per second.

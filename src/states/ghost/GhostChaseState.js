@@ -8,6 +8,15 @@ import GhostState from "./GhostState.js";
  */
 const CHASE_TURNS = [0, 0.5, -0.5, 1, -1, 1.6, -1.6];
 
+/** How close to the beam's middle, in radians, counts as "in its way" (beam half-width is 0.44). */
+const BEAM_MARGIN = 0.7;
+
+/** How far off course, in radians (about 55°), she swings to come in from the side. */
+const SWING = 0.95;
+
+/** Within this many pixels she stops swinging around the beam and lunges. */
+const LUNGE_RANGE = 48;
+
 /** Seconds between path searches, so it doesn't search every frame. */
 const REPATH_TIME = 0.25;
 
@@ -76,8 +85,44 @@ export default class GhostChaseState extends GhostState {
 			? Math.atan2(next.y - center.y, next.x - center.x)
 			: this.angleToPlayer();
 
-		this.heading = this.findOpenHeading(goal, CHASE_TURNS);
+		this.heading = this.findOpenHeading(this.avoidBeam(goal), CHASE_TURNS);
 		this.repathTimer = REPATH_TIME;
+	}
+
+	/**
+	 * When the flashlight points her way, bends her path to come in from
+	 * the side instead of walking straight down the beam. Ghosts that don't
+	 * mind the beam ignore this.
+	 *
+	 * @param {number} goal Direction she wants to go, in radians.
+	 * @returns {number} Direction to go, in radians.
+	 */
+	avoidBeam(goal) {
+		if (!this.ghost.avoidsBeam || this.distanceToPlayer() < LUNGE_RANGE) {
+			return goal;
+		}
+
+		const fromPlayer = this.angleToPlayer() + Math.PI;
+		const offset = Math.atan2(
+			Math.sin(fromPlayer - this.ghost.player.aimAngle),
+			Math.cos(fromPlayer - this.ghost.player.aimAngle),
+		);
+
+		if (Math.abs(offset) > BEAM_MARGIN) {
+			return goal;
+		}
+
+		// Swing out toward the nearer edge of the beam.
+		const side = offset >= 0 ? 1 : -1;
+		return goal - side * SWING;
+	}
+
+	/** @returns {number} Pixels from the ghost's centre to the player's. */
+	distanceToPlayer() {
+		const ghost = this.ghost.center;
+		const player = this.ghost.player.center;
+
+		return Math.hypot(player.x - ghost.x, player.y - ghost.y);
 	}
 
 	/**

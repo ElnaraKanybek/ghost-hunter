@@ -13,6 +13,7 @@ import {
 import { GhostStateName, ImageName } from "@src/enums.js";
 import { randomBetween } from "@src/random.js";
 import GhostChaseState from "@src/states/ghost/GhostChaseState.js";
+import GhostEvadeState from "@src/states/ghost/GhostEvadeState.js";
 import GhostFleeState from "@src/states/ghost/GhostFleeState.js";
 import GhostWanderState from "@src/states/ghost/GhostWanderState.js";
 import TileMap from "@src/systems/TileMap.js";
@@ -100,6 +101,10 @@ export default class Ghost extends Actor {
 			GhostStateName.Chase,
 			new GhostChaseState(services, this),
 		);
+		this.stateMachine.add(
+			GhostStateName.Evade,
+			new GhostEvadeState(services, this),
+		);
 		this.stateMachine.change(this.stateName);
 	}
 
@@ -122,6 +127,40 @@ export default class Ghost extends Actor {
 	 */
 	get canBeLit() {
 		return true;
+	}
+
+	/**
+	 * How visible the ghost stays when the beam isn't on it. 0 means it
+	 * disappears completely; ghosts that should be seen coming override it.
+	 *
+	 * @returns {number} Lowest visibility, from 0 to 1.
+	 */
+	get minimumVisibility() {
+		return 0;
+	}
+
+	/**
+	 * Where the current frame is drawn, relative to position. The ghost sheet
+	 * frames are 32 x 32 like the sprite box, so they need no shift.
+	 *
+	 * @returns {Point} Offset in pixels.
+	 */
+	get drawOffset() {
+		return { x: 0, y: 0 };
+	}
+
+	/**
+	 * Whether the ghost steers around the flashlight beam while chasing.
+	 *
+	 * @returns {boolean} False for ghosts that don't care about the beam.
+	 */
+	get avoidsBeam() {
+		return false;
+	}
+
+	/** @returns {number} How much bigger than its frames the ghost is drawn. */
+	get drawScale() {
+		return 1;
 	}
 
 	/** @returns {number} Pixels per second while fleeing. */
@@ -192,7 +231,10 @@ export default class Ghost extends Actor {
 	updateVisibility(dt) {
 		this.visibility = this.isLit
 			? Math.min(1, this.visibility + GHOST_FADE_IN_SPEED * dt)
-			: Math.max(0, this.visibility - GHOST_FADE_OUT_SPEED * dt);
+			: Math.max(
+					this.minimumVisibility,
+					this.visibility - GHOST_FADE_OUT_SPEED * dt,
+				);
 	}
 
 	/**
@@ -212,19 +254,19 @@ export default class Ghost extends Actor {
 		const shake = 1 + this.captureFraction * 2;
 		const tremble = this.isLit ? Math.round(randomBetween(-shake, shake)) : 0;
 		const frame = this.animation.getCurrentFrame();
-		const x = Math.round(this.position.x + tremble);
-		const y = Math.round(this.position.y + bob);
+		const x = Math.round(this.position.x + this.drawOffset.x + tremble);
+		const y = Math.round(this.position.y + this.drawOffset.y + bob);
 
 		context.save();
 		context.globalAlpha = 0.85 * this.visibility;
-		frame.render(context, x, y);
+		frame.render(context, x, y, this.drawScale);
 
 		// Drawing the sprite again with "lighter" adds its colours on top,
 		// which makes it glow. The glow grows with capture progress.
 		if (this.captureFraction > 0) {
 			context.globalCompositeOperation = "lighter";
 			context.globalAlpha = 0.6 * this.captureFraction * this.visibility;
-			frame.render(context, x, y);
+			frame.render(context, x, y, this.drawScale);
 		}
 		context.restore();
 	}

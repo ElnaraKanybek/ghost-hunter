@@ -24,6 +24,7 @@ export const ImageName = {
 	PlayerWalk: "player-walk",
 	PlayerIdle: "player-idle",
 	Ghosts: "ghosts",
+	GhostMaid: "ghost-maid",
 	Parquet: "parquet",
 	ManorWall: "manor-wall",
 	WallFeatures: "wall-features",
@@ -91,6 +92,7 @@ export const GhostStateName = {
 	Wander: "wander",
 	Flee: "flee",
 	Chase: "chase",
+	Evade: "evade",
 };
 
 // One character per corner point in a level layout.

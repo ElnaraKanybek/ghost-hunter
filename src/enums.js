@@ -105,6 +105,18 @@ export const PlayerStateName = {
 	Walk: "walk",
 };
 
+/**
+ * The kinds of ghost a level can place: wisps drift and are easy to catch,
+ * shy ghosts flee the player, and the hunter (the ghost maid) chases them.
+ *
+ * @type {GhostTypes}
+ */
+export const GhostType = {
+	Wisp: "wisp",
+	Shy: "shy",
+	Hunter: "hunter",
+};
+
 /** @type {GhostStates} */
 export const GhostStateName = {
 	Wander: "wander",

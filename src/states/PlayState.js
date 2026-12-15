@@ -19,7 +19,7 @@ import HunterGhost from "@src/entities/HunterGhost.js";
 import Player from "@src/entities/Player.js";
 import ShyGhost from "@src/entities/ShyGhost.js";
 import WispGhost from "@src/entities/WispGhost.js";
-import { SoundName, StateName } from "@src/enums.js";
+import { GhostType, SoundName, StateName } from "@src/enums.js";
 import { MANSION } from "@src/levels.js";
 import { pickRandom } from "@src/random.js";
 import AmbientSounds from "@src/systems/AmbientSounds.js";
@@ -101,18 +101,10 @@ export default class PlayState extends State {
 		this.flashlight = new Flashlight(player, this.game);
 		this.darkness = new DarknessRenderer(map.width, map.height);
 		this.ambientSounds = new AmbientSounds(this.game);
-		// Wisps and shy ghosts take turns at the level's ghost starts; the
-		// maid appears somewhere new each game.
-		this.ghosts = [
-			...map.ghostStarts
-				.slice(0, -1)
-				.map((tile, index) =>
-					index % 2 === 0
-						? new WispGhost(this.game, map, tile, player)
-						: new ShyGhost(this.game, map, tile, player),
-				),
-			new HunterGhost(this.game, map, findMaidSpawn(map, player), player),
-		];
+		// The level says which kind of ghost goes where.
+		this.ghosts = map.ghostStarts.map((start) =>
+			createGhost(this.game, map, start, player),
+		);
 		this.totalGhosts = this.ghosts.length;
 		this.capturedGhosts = 0;
 		this.cryCooldown = 0;
@@ -347,15 +339,46 @@ export default class PlayState extends State {
 }
 
 /**
+ * Builds the ghost a level asks for. Wisps and shy ghosts start where the
+ * level puts them; the hunter (the maid) appears somewhere new each game.
+ *
+ * @param {GameServices} game Shared game services.
+ * @param {TileMap} map The mansion.
+ * @param {GhostStart} start Where the ghost goes, and which kind it is.
+ * @param {Player} player The player.
+ * @returns {Ghost} The new ghost.
+ */
+function createGhost(game, map, start, player) {
+	const tile = { x: start.x, y: start.y };
+
+	switch (start.type) {
+		case GhostType.Wisp:
+			return new WispGhost(game, map, tile, player);
+		case GhostType.Shy:
+			return new ShyGhost(game, map, tile, player);
+		case GhostType.Hunter:
+			return new HunterGhost(
+				game,
+				map,
+				findMaidSpawn(map, player, tile),
+				player,
+			);
+		default:
+			throw new Error(`Unknown ghost type: ${start.type}`);
+	}
+}
+
+/**
  * Picks a random floor tile for the ghost maid, far enough from the player
- * that she doesn't start on top of them. Falls back to the level's last ghost
- * start if no random tile works.
+ * that she doesn't start on top of them. Falls back to her start in the level
+ * if no random tile works.
  *
  * @param {TileMap} map The mansion.
  * @param {Player} player The player.
+ * @param {Point} fallback Her start in the level.
  * @returns {Point} Top-left of the tile, in pixels.
  */
-function findMaidSpawn(map, player) {
+function findMaidSpawn(map, player, fallback) {
 	for (let attempt = 0; attempt < 300; attempt++) {
 		const tile = {
 			x: Math.floor(Math.random() * map.cols) * TILE_SIZE,
@@ -373,5 +396,5 @@ function findMaidSpawn(map, player) {
 		}
 	}
 
-	return map.ghostStarts[map.ghostStarts.length - 1];
+	return fallback;
 }

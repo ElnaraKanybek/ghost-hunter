@@ -65,7 +65,7 @@ export default class TileMap {
 	/** @type {Point} Top-left of the player's starting tile, in pixels. */
 	playerStart;
 
-	/** @type {Point[]} Top-left of each ghost's starting tile, in pixels. */
+	/** @type {GhostStart[]} Each ghost's kind and the top-left of its starting tile, in pixels. */
 	ghostStarts;
 
 	/**
@@ -80,7 +80,10 @@ export default class TileMap {
 		this.width = this.cols * TILE_SIZE;
 		this.height = this.rows * TILE_SIZE;
 		this.playerStart = toPixels(level.playerStart);
-		this.ghostStarts = level.ghostStarts.map(toPixels);
+		this.ghostStarts = level.ghostStarts.map((start) => ({
+			...toPixels(start),
+			type: start.type,
+		}));
 
 		this.readCorners(level.vertices);
 

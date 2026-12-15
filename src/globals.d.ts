@@ -43,6 +43,25 @@ declare global {
 	/** One of the states a ghost can be in. */
 	type GhostStateNames = GhostStates[keyof GhostStates];
 
+	type GhostTypes = {
+		readonly Wisp: "wisp";
+		readonly Shy: "shy";
+		readonly Hunter: "hunter";
+	};
+
+	/** One of the kinds of ghost a level can place. */
+	type GhostTypeName = GhostTypes[keyof GhostTypes];
+
+	/** Where a level puts a ghost, and which kind it is. */
+	type GhostPlacement = TilePosition & {
+		type: GhostTypeName;
+	};
+
+	/** A ghost's start once the level is built: its tile in pixels, and its kind. */
+	type GhostStart = Point & {
+		type: GhostTypeName;
+	};
+
 	/** A coloured light a ghost gives off through the darkness. */
 	type Glow = {
 		x: number;
@@ -124,7 +143,7 @@ declare global {
 		features: readonly FeaturePlacement[];
 		props: readonly PropPlacement[];
 		playerStart: TilePosition;
-		ghostStarts: readonly TilePosition[];
+		ghostStarts: readonly GhostPlacement[];
 	};
 
 	/** One frame's rectangle on a sprite sheet, used by Sprite.loadByConfig(). */

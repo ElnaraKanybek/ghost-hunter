@@ -61,7 +61,7 @@ export default class HunterGhost extends Ghost {
 	/** Faster than other ghosts, but slower than the player (70). */
 	speed = HUNTER_SPEED;
 
-	/** @type {Animation[]} One floating animation per sheet row. */
+	/** @type {Animation<Sprite>[]} One floating animation per sheet row. */
 	directionAnimations;
 
 	/** Seconds the beam has been on her without a break. */

@@ -123,6 +123,7 @@ export const GhostStateName = {
 	Flee: "flee",
 	Chase: "chase",
 	Evade: "evade",
+	Captured: "captured",
 };
 
 // One character per corner point in a level layout.

@@ -148,6 +148,10 @@ export const CAPTURE_DECAY = 0.5;
 export const GHOST_CRY_COOLDOWN = 4;
 // How many particles burst out of a captured ghost.
 export const CAPTURE_PARTICLES = 24;
+// Seconds a captured ghost takes to shrink and fade away.
+export const GHOST_CAPTURED_TIME = 0.8;
+// Pixels per second a captured ghost drifts upward as it fades.
+export const GHOST_CAPTURED_RISE = 20;
 
 // Danger.
 // Seconds between heartbeats when only one heart is left.

@@ -38,6 +38,7 @@ declare global {
 		readonly Flee: "flee";
 		readonly Chase: "chase";
 		readonly Evade: "evade";
+		readonly Captured: "captured";
 	};
 
 	/** One of the states a ghost can be in. */

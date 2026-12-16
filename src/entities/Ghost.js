@@ -13,6 +13,7 @@ import {
 } from "@src/config.js";
 import { GhostStateName, ImageName, SoundName } from "@src/enums.js";
 import { randomBetween } from "@src/random.js";
+import GhostCapturedState from "@src/states/ghost/GhostCapturedState.js";
 import GhostChaseState from "@src/states/ghost/GhostChaseState.js";
 import GhostEvadeState from "@src/states/ghost/GhostEvadeState.js";
 import GhostFleeState from "@src/states/ghost/GhostFleeState.js";
@@ -46,6 +47,12 @@ export default class Ghost extends Actor {
 
 	/** Seconds of beam collected so far, from 0 to CAPTURE_TIME. */
 	captureProgress = 0;
+
+	/**
+	 * Size and opacity once captured, from 1 down to 0 as it fades away.
+	 * GhostCapturedState lowers it.
+	 */
+	captureFade = 1;
 
 	/** Pixels per second. Subclasses can change it. */
 	speed = GHOST_SPEED;
@@ -105,6 +112,10 @@ export default class Ghost extends Actor {
 		this.stateMachine.add(
 			GhostStateName.Evade,
 			new GhostEvadeState(services, this),
+		);
+		this.stateMachine.add(
+			GhostStateName.Captured,
+			new GhostCapturedState(services, this),
 		);
 		this.stateMachine.change(this.stateName);
 	}
@@ -228,7 +239,8 @@ export default class Ghost extends Actor {
 		this.updateVisibility(dt);
 		this.updateCapture(dt);
 
-		const next = this.chooseState();
+		// Once caught, it stays captured whatever its type would choose.
+		const next = this.isCaptured ? GhostStateName.Captured : this.chooseState();
 		if (next !== this.stateName) {
 			this.stateName = next;
 			this.stateMachine.change(next);
@@ -255,6 +267,10 @@ export default class Ghost extends Actor {
 	 * @returns {void}
 	 */
 	updateCapture(dt) {
+		if (this.isCaptured) {
+			return;
+		}
+
 		this.captureProgress = this.isLit
 			? Math.min(CAPTURE_TIME, this.captureProgress + dt)
 			: Math.max(0, this.captureProgress - dt * CAPTURE_DECAY);
@@ -270,6 +286,11 @@ export default class Ghost extends Actor {
 		return this.captureProgress >= CAPTURE_TIME;
 	}
 
+	/** @returns {boolean} Whether it has finished fading away after capture. */
+	get isGone() {
+		return this.isCaptured && this.captureFade <= 0;
+	}
+
 	/**
 	 * Fades in while the beam is on the ghost and out once it leaves. Fading
 	 * in faster than out means a ghost you just found doesn't vanish if the
@@ -279,6 +300,12 @@ export default class Ghost extends Actor {
 	 * @returns {void}
 	 */
 	updateVisibility(dt) {
+		// A captured ghost stays fully shown while it fades out on its own.
+		if (this.isCaptured) {
+			this.visibility = 1;
+			return;
+		}
+
 		this.visibility = this.isLit
 			? Math.min(1, this.visibility + GHOST_FADE_IN_SPEED * dt)
 			: Math.max(
@@ -308,14 +335,24 @@ export default class Ghost extends Actor {
 		const y = Math.round(this.position.y + this.drawOffset.y + bob);
 
 		context.save();
-		context.globalAlpha = 0.85 * this.visibility;
+
+		// A captured ghost shrinks toward its centre as it fades.
+		if (this.isCaptured) {
+			const { x: centerX, y: centerY } = this.center;
+			context.translate(centerX, centerY);
+			context.scale(this.captureFade, this.captureFade);
+			context.translate(-centerX, -centerY);
+		}
+
+		context.globalAlpha = 0.85 * this.visibility * this.captureFade;
 		frame.render(context, x, y, this.drawScale);
 
 		// Drawing the sprite again with "lighter" adds its colours on top,
 		// which makes it glow. The glow grows with capture progress.
 		if (this.captureFraction > 0) {
 			context.globalCompositeOperation = "lighter";
-			context.globalAlpha = 0.6 * this.captureFraction * this.visibility;
+			context.globalAlpha =
+				0.6 * this.captureFraction * this.visibility * this.captureFade;
 			frame.render(context, x, y, this.drawScale);
 		}
 		context.restore();

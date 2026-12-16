@@ -160,6 +160,12 @@ export default class HunterGhost extends Ghost {
 
 		const before = { x: this.position.x, y: this.position.y };
 		super.update(dt);
+
+		// Caught: no more turning, voice lines or loops while she fades.
+		if (this.isCaptured) {
+			return;
+		}
+
 		this.faceMovement(this.position.x - before.x, this.position.y - before.y);
 		this.updateVoice(dt, previousState, wasTired);
 		this.updateLoops();
@@ -290,7 +296,8 @@ export default class HunterGhost extends Ghost {
 		return {
 			x: this.center.x,
 			y: this.center.y,
-			radius: HUNTER_GLOW_RADIUS * pulse,
+			// The glow shrinks away with her once she's captured.
+			radius: HUNTER_GLOW_RADIUS * pulse * this.captureFade,
 			color: HUNTER_GLOW_COLOR,
 		};
 	}

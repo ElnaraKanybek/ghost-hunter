@@ -69,6 +69,12 @@ export default class ShyGhost extends Ghost {
 	 * @returns {void}
 	 */
 	update(dt) {
+		// Caught: it can't vanish (and giggle) while it fades away.
+		if (this.isCaptured) {
+			super.update(dt);
+			return;
+		}
+
 		this.updateVanish(dt);
 
 		// Still scared while lit or invisible; calms down after that.

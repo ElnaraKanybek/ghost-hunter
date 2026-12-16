@@ -167,6 +167,7 @@ export default class PlayState extends State {
 
 		for (const ghost of this.ghosts) {
 			const wasLit = ghost.isLit;
+			const wasCaptured = ghost.isCaptured;
 
 			// isLit is set before update() so capture uses this frame's beam.
 			ghost.isLit = ghost.canBeLit && flashlight.isLit(ghost.center);
@@ -176,6 +177,7 @@ export default class PlayState extends State {
 			if (
 				ghost.isLit &&
 				!wasLit &&
+				!ghost.isCaptured &&
 				this.cryCooldown === 0 &&
 				ghost.crySounds.length > 0
 			) {
@@ -183,22 +185,26 @@ export default class PlayState extends State {
 				this.cryCooldown = GHOST_CRY_COOLDOWN;
 			}
 
+			// A captured ghost is counted once, then fades away harmlessly.
 			if (ghost.isCaptured) {
-				this.captureGhost(ghost);
+				if (!wasCaptured) {
+					this.captureGhost(ghost);
+				}
 			} else if (isAABBCollision(ghost.getHurtbox(), player.getHurtbox())) {
 				this.hurtPlayer(player, ghost);
 			}
 		}
 
 		// Removing ghosts inside the loop above would skip the next one.
-		this.ghosts = this.ghosts.filter((ghost) => !ghost.isCaptured);
+		this.ghosts = this.ghosts.filter((ghost) => !ghost.isGone);
 		this.particles.update(dt);
 		this.updateHeartbeat(dt, player);
 
 		if (player.health <= 0) {
 			this.game.sounds.play(SoundName.PlayerDeath);
 			stateMachine.change(StateName.GameOver);
-		} else if (this.capturedGhosts === this.totalGhosts) {
+		} else if (this.ghosts.length === 0) {
+			// Every ghost captured and faded away.
 			stateMachine.change(StateName.Win);
 		}
 	}
@@ -332,7 +338,9 @@ export default class PlayState extends State {
 			total: this.totalGhosts,
 			captureFraction: Math.max(
 				0,
-				...this.ghosts.map((ghost) => ghost.captureFraction),
+				...this.ghosts.map((ghost) =>
+					ghost.isCaptured ? 0 : ghost.captureFraction,
+				),
 			),
 		});
 	}

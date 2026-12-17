@@ -10,10 +10,12 @@
 // 	type: EnemyType;
 // };
 
+import type GhostEntity from "./entities/Ghost.js";
 import type PlayerEntity from "./entities/Player.js";
 
 declare global {
 	type Player = PlayerEntity;
+	type Ghost = GhostEntity;
 
 	// Direction values shared by movement and directional animations.
 	type Directions = {
@@ -29,6 +31,46 @@ declare global {
 	type PlayerStates = {
 		readonly Idle: "idle";
 		readonly Walk: "walk";
+		readonly Dead: "dead";
+	};
+
+	type GhostStates = {
+		readonly Wander: "wander";
+		readonly Flee: "flee";
+		readonly Chase: "chase";
+		readonly Evade: "evade";
+		readonly Captured: "captured";
+	};
+
+	/** One of the states a ghost can be in. */
+	type GhostStateNames = GhostStates[keyof GhostStates];
+
+	type GhostTypes = {
+		readonly Wisp: "wisp";
+		readonly Shy: "shy";
+		readonly Hunter: "hunter";
+	};
+
+	/** One of the kinds of ghost a level can place. */
+	type GhostTypeName = GhostTypes[keyof GhostTypes];
+
+	/** Where a level puts a ghost, and which kind it is. */
+	type GhostPlacement = TilePosition & {
+		type: GhostTypeName;
+	};
+
+	/** A ghost's start once the level is built: its tile in pixels, and its kind. */
+	type GhostStart = Point & {
+		type: GhostTypeName;
+	};
+
+	/** A coloured light a ghost gives off through the darkness. */
+	type Glow = {
+		x: number;
+		y: number;
+		radius: number;
+		/** Colour as "r, g, b", for rgba(). */
+		color: string;
 	};
 
 	/** A position in pixels, used by the map, the actors and the flashlight. */
@@ -97,19 +139,13 @@ declare global {
 		name: string;
 	};
 
-	/** What PlayState tells the Win and Game Over screens. */
-	type EndScreenProps = {
-		captured: number;
-		total: number;
-	};
-
 	/** Everything needed to build one level. */
 	type LevelDefinition = {
 		vertices: readonly string[];
 		features: readonly FeaturePlacement[];
 		props: readonly PropPlacement[];
 		playerStart: TilePosition;
-		ghostStarts: readonly TilePosition[];
+		ghostStarts: readonly GhostPlacement[];
 	};
 
 	/** One frame's rectangle on a sprite sheet, used by Sprite.loadByConfig(). */

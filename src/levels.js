@@ -1,3 +1,5 @@
+import { GhostType } from "./enums.js";
+
 // Level data. Each level is drawn on a grid of corner points ("vertices"),
 // one character per point: # wall, . floor, r rug. Tiles sit between four
 // points, so a level with 49 x 35 points is 48 x 34 tiles.
@@ -171,11 +173,13 @@ export const MANSION = {
 		{ name: "dust_sheet_armchair", x: 600, y: 506 },
 	],
 	playerStart: { col: 23, row: 20 },
+	// Two wisps, two shy ghosts and the hunter. The hunter spawns somewhere
+	// random each game, and her start here is only the fallback.
 	ghostStarts: [
-		{ col: 14, row: 10 },
-		{ col: 30, row: 6 },
-		{ col: 40, row: 9 },
-		{ col: 6, row: 30 },
-		{ col: 41, row: 30 },
+		{ col: 14, row: 10, type: GhostType.Wisp },
+		{ col: 30, row: 6, type: GhostType.Shy },
+		{ col: 40, row: 9, type: GhostType.Wisp },
+		{ col: 6, row: 30, type: GhostType.Shy },
+		{ col: 41, row: 30, type: GhostType.Hunter },
 	],
 };

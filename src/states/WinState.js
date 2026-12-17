@@ -1,3 +1,4 @@
+import { MusicTracks } from "@src/assets.js";
 import { ImageName } from "@src/enums.js";
 import EndScreenState from "./EndScreenState.js";
 
@@ -6,5 +7,10 @@ export default class WinState extends EndScreenState {
 	/** @returns {string} The win image. */
 	get backgroundImage() {
 		return ImageName.WinBackground;
+	}
+
+	/** @returns {MusicTrack} A calm loop of pads and bells for the escape. */
+	get musicTrack() {
+		return MusicTracks.Win;
 	}
 }

@@ -17,7 +17,6 @@ const MAID_EXTRA = "./assets/sounds/maid-extra";
  * @type {readonly FontDefinition[]}
  */
 export const fontDefinitions = [
-	{ name: FontName.Title, path: "./assets/fonts/Creepster-Regular.woff2" },
 	{ name: FontName.Hud, path: "./assets/fonts/PressStart2P-Regular.woff2" },
 ];
 
@@ -30,6 +29,38 @@ export const imageDefinitions = [
 	{
 		name: ImageName.TitleBackground,
 		path: "./assets/images/background.png",
+		width: 1672,
+		height: 941,
+	},
+	// The instructions pages. The shy ghost page (instructions-5.png) was
+	// added last, but it's shown before the danger page.
+	{
+		name: ImageName.InstructionsMove,
+		path: "./assets/images/instructions-1.png",
+		width: 1672,
+		height: 941,
+	},
+	{
+		name: ImageName.InstructionsFind,
+		path: "./assets/images/instructions-2.png",
+		width: 1672,
+		height: 941,
+	},
+	{
+		name: ImageName.InstructionsCapture,
+		path: "./assets/images/instructions-3.png",
+		width: 1672,
+		height: 941,
+	},
+	{
+		name: ImageName.InstructionsShy,
+		path: "./assets/images/instructions-5.png",
+		width: 1672,
+		height: 941,
+	},
+	{
+		name: ImageName.InstructionsDanger,
+		path: "./assets/images/instructions-4.png",
 		width: 1672,
 		height: 941,
 	},

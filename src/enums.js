@@ -11,15 +11,19 @@ export const StateName = {
 
 // The family names fonts are registered under, used in context.font.
 export const FontName = {
-	Title: "Creepster",
 	Hud: "PressStart2P",
-	// A system serif for the title menu, matching the wireframe. Not loaded
-	// from a file, so it needs no entry in fontDefinitions.
+	// A system serif for the menus and screen text, matching the wireframe.
+	// Not loaded from a file, so it needs no entry in fontDefinitions.
 	Menu: "Georgia, serif",
 };
 
 export const ImageName = {
 	TitleBackground: "title-background",
+	InstructionsMove: "instructions-move",
+	InstructionsFind: "instructions-find",
+	InstructionsCapture: "instructions-capture",
+	InstructionsShy: "instructions-shy",
+	InstructionsDanger: "instructions-danger",
 	GameOverBackground: "game-over-background",
 	WinBackground: "win-background",
 	PlayerWalk: "player-walk",

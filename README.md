@@ -1,16 +1,5 @@
 # Final Project
 
-- [ ] Read the [project requirements](http://game.singh.gg/docs/project/requirements).
-- [ ] Replace the sample proposal below with the one for your game idea.
-- [ ] Submit your proposal by November 17 @ 23:59 and get it greenlit by Vik.
-- [ ] Place any assets in `assets/` and add them to `src/assets.js`.
-- [ ] Decide on a width and height inside `src/config.js`. They will most likely be determined by the size of the assets you find. Pixel-art game? Set `PIXEL_ART` to `true`.
-- [ ] Build one feature per branch, constantly referring to your contract to keep yourself on track.
-- [ ] Keep the **Checks** workflow green: write JSDoc as you go, and put shared typedefs in `src/globals.d.ts`.
-- [ ] Push the `slice` tag before class on December 8.
-- [x] Amend your contract and add the Playtest section by December 11.
-- [ ] Record your video in Teams and share it with Vik, fill in the Final evidence tab of the Contract Builder, download the itch.io build (see below), and upload to the game jam by December 17.
-- [ ] Good luck, you got this!
 
 ## 🕹️ itch.io Build
 
@@ -28,7 +17,7 @@ Using Matter.js? Uncomment its `<script>` tag in `index.html` and the build will
 
 ## ✒️ Pitch
 
-_Ghost Hunter_ is a top-down horror exploration game. The player moves with `w a s d`, and the flashlight always points in the direction the player is facing. On the title menu, `w`, `s` and `Enter` choose Play or Instructions. The mansion is dark, so the flashlight cone is the only way to see the walls, furniture and ghosts. Holding the beam on a ghost for 4 seconds captures it, ghosts that reach the player drain their health, and the player wins by capturing every ghost before their health runs out.
+_Ghost Hunter_ is a top-down horror exploration game. The player moves with `w a s d`, and the flashlight always points in the direction the player is facing. The mansion is dark, so the flashlight cone is the only way to see the walls, furniture and ghosts. Holding the beam on a ghost for 4 seconds captures it, and ghosts that reach the player take a heart. There are three kinds of ghost: white wisps drift around, green shy ghosts flee the beam and turn invisible, and the red ghost maid hunts the player and dodges the beam. The player escapes by capturing every ghost before their 3 hearts run out.
 
 ## 📜 Contract
 
@@ -60,12 +49,13 @@ _Ghost Hunter_ is a top-down horror exploration game. The player moves with `w a
 ```mermaid
 stateDiagram-v2
     [*] --> Title
-    Title --> Instructions: Enter on Instructions
-    Instructions --> Title: Escape
-    Title --> Warning: Enter on Play
-    Warning --> Play: after 5 s, or Enter
-    Play --> Win: every ghost captured
-    Play --> GameOver: health == 0
+    Title --> Instructions: Enter or click on Instructions
+    Instructions --> Instructions: Left / Right or an arrow click turns the page
+    Instructions --> Title: X button or Escape
+    Title --> Warning: Enter or click on Play
+    Warning --> Play: after 5 s, or Enter / Space
+    Play --> Win: every ghost captured, after 1.5 s
+    Play --> GameOver: health == 0, after the 2.5 s death animation
     Win --> Title: Enter
     GameOver --> Play: Enter to retry
 ```
@@ -79,9 +69,14 @@ stateDiagram-v2
     Chase --> Wander: player leaves range
     Wander --> Flee: beam on ghost (ShyGhost)
     Flee --> Wander: beam off ghost for 2 seconds
+    Chase --> Evade: beam on her for 0.8 s and not tired (HunterGhost)
+    Evade --> Chase: out of the beam for 0.3 s
+    Chase --> Wander: beam on her while tired (after 2 dodges, for 6 s)
+    Chase --> Flee: just took a heart, for 3 s (HunterGhost)
     Wander --> Captured: beam held on ghost for 4 seconds
     Chase --> Captured: beam held on ghost for 4 seconds
     Flee --> Captured: beam held on ghost for 4 seconds
+    Evade --> Captured: beam held on ghost for 4 seconds
     Captured --> [*]: ghost removed and counter updated
 ```
 
@@ -89,8 +84,9 @@ stateDiagram-v2
 
 | Thing with types | Base class   | Subclasses                                                                   | What the base class shares                                                                  |
 | ---------------- | ------------ | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| Ghost            | `Ghost`      | `WispGhost`, `HunterGhost`, `ShyGhost`                                       | Position, sprite, health, hitbox, state machine, capture progress, `update()`, `render()`  |
-| Ghost state      | `GhostState` | `GhostWanderState`, `GhostChaseState`, `GhostFleeState`, `GhostCapturedState` | Reference to the ghost, `enter()`, `exit()`, `update()`, `render()`                         |
+| Ghost            | `Ghost`      | `WispGhost`, `HunterGhost`, `ShyGhost`                                       | Position, sprite, hitbox, state machine, capture progress, `chooseState()`, `update()`, `render()` |
+| Ghost state      | `GhostState` | `GhostWanderState`, `GhostChaseState`, `GhostFleeState`, `GhostEvadeState`, `GhostCapturedState` | Reference to the ghost, `enter()`, `exit()`, `update()`, movement helpers |
+| Player state     | `PlayerState` | `PlayerIdleState`, `PlayerWalkState`, `PlayerDeadState`                     | Reference to the player, its animation, cutting frames from a sheet, `render()` |
 | Wall, furniture  | none         | none (the type is just data in the map)                                      | none                                                                                        |
 
 ## 🧵 Wireframes
@@ -107,19 +103,15 @@ The health hearts sit in the top left and the ghost counter in the top right, so
 
 ### 🖼️ Images
 
-> [!note]
-> I have not decided yet which tileset to use for the mansion, so both options are listed below. I will keep only the one I end up using before the final.
+**Tileset**
 
-**Tileset options (undecided)**
-
-- Option A: [Gravewood Manor Lite](https://infreak.itch.io/gravewood-manor-lite) by yusufkrtp (InFreak on itch.io), a gothic manor tileset and props at 32x32. It is free for commercial and non-commercial use and modifications are allowed.
-- Option B: [Roguelike/RPG pack](https://opengameart.org/content/roguelikerpg-pack-1700-tiles) by Kenney, 16x16 version converted by Lynn Evers, for floors, walls, doors and furniture, plus the [Roguelike Indoor pack](https://opengameart.org/content/roguelike-indoor-pack) by Kenney for extra furniture. Both are licensed CC0.
+- [Gravewood Manor Lite](https://infreak.itch.io/gravewood-manor-lite) by yusufkrtp (InFreak on itch.io), a gothic manor tileset and props, used in its 16x16 version for the floors, walls, rugs and furniture. It is free for commercial and non-commercial use and modifications are allowed.
 
 **Characters**
 
 - Player sprite (survivor): [Apocalypse](https://cuddle-bug.itch.io/apocalypse) character pack by cuddle bug, 32x32. It is free for commercial and non-commercial use and modifications are allowed, but it cannot be resold or redistributed.
 - Ghost maid (HunterGhost): [Gravewood Manor Lite](https://infreak.itch.io/gravewood-manor-lite) by yusufkrtp, same licence as above.
-- White ghost (WispGhost) and grey ghost (ShyGhost): [Ghost monster](https://opengameart.org/content/ghost-monster) by ImogiaGames, licensed CC0. It is a remix of the ghost from the Skeleton and Ghost spritesheet by Balmer, and two of its colour variations are used.
+- White ghost (WispGhost) and green ghost (ShyGhost): [Ghost monster](https://opengameart.org/content/ghost-monster) by ImogiaGames, licensed CC0. It is a remix of the ghost from the Skeleton and Ghost spritesheet by Balmer, and two of its colour variations are used.
 
 **Screens (AI-generated)**
 
@@ -129,8 +121,8 @@ The health hearts sit in the top left and the ghost counter in the top right, so
 
 ### ✏️ Fonts
 
-- [Creepster](https://fonts.google.com/specimen/Creepster) by Sideshow (Font Diner, Inc), licensed under the SIL Open Font License, for the title.
-- Press Start 2P by Cody "CodeMan38" Boisclair, from Google Fonts and licensed under the SIL Open Font License, for the HUD and menus.
+- Press Start 2P by Cody "CodeMan38" Boisclair, from Google Fonts and licensed under the SIL Open Font License, for the HUD.
+- The menus and screen text use Georgia, a system font, so no file is needed.
 
 ### 🔊 Sounds
 
@@ -138,8 +130,8 @@ The health hearts sit in the top left and the ghost counter in the top right, so
 - Play music 2: Dark Ambience Loop by Iwan Gabovitch qubodup.net ([OpenGameArt](https://opengameart.org/content/dark-ambience-loop)), licensed CC-BY 3.0. Converted to .ogg and turned down.
 - Win music: [Cathedral in the forest](https://opengameart.org/node/143245) by congusbongus, licensed CC0.
 - Title music: [Ambient Horror Track 01](https://opengameart.org/content/ambient-horror-track-01) by Cleyton Kauffman, licensed CC0.
-- UI sounds: [Interface Sounds](https://kenney.nl/assets/interface-sounds) by Kenney, licensed CC0.
-- Footsteps and other gameplay sounds: [RPG Audio](https://kenney.nl/assets/rpg-audio), [Impact Sounds](https://kenney.nl/assets/impact-sounds) and [Sci-Fi Sounds](https://kenney.nl/assets/sci-fi-sounds) by Kenney, licensed CC0.
+- Menu sounds, footsteps, creaks, doors and the player being hit: [RPG Audio](https://kenney.nl/assets/rpg-audio) by Kenney, licensed CC0.
+- Flashlight flicker and the low-health heartbeat: [Sci-Fi Sounds](https://kenney.nl/assets/sci-fi-sounds) by Kenney, licensed CC0.
 - Ghost moans: [Ghost Monster Voice Moaning & Growling](https://opengameart.org/content/ghost-monster-voice-moaning-growling) by qubodup, CC0.
 - Ghost cries: [Ghost Voice Pack](https://opengameart.org/content/ghost-voice-pack) by Sorth, CC0.
 - Ghost vanishing: [Ghost](https://opengameart.org/content/ghost) by Ogrebane, CC0.
@@ -151,7 +143,7 @@ The health hearts sit in the top left and the ghost counter in the top right, so
 
 ## 📦 Code Packages
 
-None. Everything outside `lib/` is our own code.
+None. Everything outside `lib/` is my own code.
 
 ---
 
@@ -164,7 +156,7 @@ Video shared with Vik in Teams on _date_. Our itch.io page is _link_.
 
 ## 🧪 Playtest
 
-What our playtesters told us:
+What our playtesters told me:
 
 - Several players said the flashlight doesn't stay pointed diagonally and is hard to control.
 

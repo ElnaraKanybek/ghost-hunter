@@ -3,6 +3,7 @@ import State from "@lib/State.js";
 import { MusicTracks } from "@src/assets.js";
 import { CANVAS_HEIGHT, CANVAS_WIDTH } from "@src/config.js";
 import { FontName, ImageName, SoundName, StateName } from "@src/enums.js";
+import { isMouseOver, showPointer } from "@src/ui/mouse.js";
 
 /** The menu buttons, top to bottom, and the state each one opens. */
 const MENU_OPTIONS = [
@@ -19,13 +20,17 @@ const BUTTON_HEIGHT = 28;
 
 /**
  * Shows background.png with Play and Instructions buttons on top. w and s
- * move the highlight between them and Enter opens the highlighted one.
+ * move the highlight between them and Enter opens the highlighted one. The
+ * mouse works too: pointing at a button highlights it, and clicking opens it.
  *
  * @extends {State<unknown>}
  */
 export default class TitleScreenState extends State {
 	/** Index of the highlighted button. */
 	selected = 0;
+
+	/** Where the mouse was last frame, so only a moving mouse changes the highlight. */
+	lastMouse = { x: -1, y: -1 };
 
 	/**
 	 * Starts the title music with Play highlighted.
@@ -36,7 +41,20 @@ export default class TitleScreenState extends State {
 	enter(props) {
 		super.enter(props);
 		this.selected = 0;
+		this.lastMouse = this.game.input.getMousePosition();
+		// Drop a click from an earlier screen, so it can't open a button here.
+		this.game.input.isMouseButtonPressed(Input.MOUSE.LEFT);
 		this.game.music.play(MusicTracks.Title);
+	}
+
+	/**
+	 * Puts the normal cursor back for the next screen.
+	 *
+	 * @returns {void}
+	 */
+	exit() {
+		showPointer(this.game.canvas, false);
+		super.exit();
 	}
 
 	/**
@@ -61,7 +79,29 @@ export default class TitleScreenState extends State {
 			this.moveSelection(1);
 		}
 
-		if (input.isKeyPressed(Input.KEYS.ENTER)) {
+		const hovered = this.getHoveredButton();
+		showPointer(this.game.canvas, hovered !== -1);
+
+		// Pointing at a button highlights it, but only when the mouse moves,
+		// so a still mouse doesn't fight the keyboard.
+		const mouse = input.getMousePosition();
+		const hasMouseMoved =
+			mouse.x !== this.lastMouse.x || mouse.y !== this.lastMouse.y;
+		this.lastMouse = mouse;
+
+		if (hasMouseMoved && hovered !== -1 && hovered !== this.selected) {
+			this.selected = hovered;
+			sounds.play(SoundName.MenuMove);
+		}
+
+		const isClicked =
+			hovered !== -1 && input.isMouseButtonPressed(Input.MOUSE.LEFT);
+
+		if (isClicked) {
+			this.selected = hovered;
+		}
+
+		if (isClicked || input.isKeyPressed(Input.KEYS.ENTER)) {
 			const option = MENU_OPTIONS[this.selected];
 
 			if (option.isEnabled) {
@@ -69,6 +109,20 @@ export default class TitleScreenState extends State {
 				stateMachine.change(option.state);
 			}
 		}
+	}
+
+	/**
+	 * @returns {number} Index of the button under the mouse, or -1 if none.
+	 */
+	getHoveredButton() {
+		return MENU_OPTIONS.findIndex((_, index) =>
+			isMouseOver(this.game.input, {
+				x: (CANVAS_WIDTH - BUTTON_WIDTH) / 2,
+				y: FIRST_BUTTON_Y + index * BUTTON_SPACING - BUTTON_HEIGHT / 2,
+				width: BUTTON_WIDTH,
+				height: BUTTON_HEIGHT,
+			}),
+		);
 	}
 
 	/**

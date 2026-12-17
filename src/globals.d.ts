@@ -31,6 +31,7 @@ declare global {
 	type PlayerStates = {
 		readonly Idle: "idle";
 		readonly Walk: "walk";
+		readonly Dead: "dead";
 	};
 
 	type GhostStates = {

@@ -21,6 +21,8 @@ export const PLAYER_MAX_HEALTH = 3;
 // Seconds the player can't be hurt again after a hit, and how fast they blink.
 export const PLAYER_DAMAGE_COOLDOWN = 1.2;
 export const PLAYER_BLINK_INTERVAL = 0.1;
+// Seconds per frame of the player falling down when they die.
+export const PLAYER_DEATH_FRAME_TIME = 0.18;
 // Seconds a diagonal must be half-released before the flashlight turns
 // straight. Players never let go of both keys on the same frame, so without this
 // the beam snapped off every diagonal the moment they stopped walking.
@@ -147,11 +149,12 @@ export const CAPTURE_DECAY = 0.5;
 // (each clip is 3-5 s long).
 export const GHOST_CRY_COOLDOWN = 4;
 // How many particles burst out of a captured ghost.
-export const CAPTURE_PARTICLES = 24;
-// Seconds a captured ghost takes to shrink and fade away.
-export const GHOST_CAPTURED_TIME = 0.8;
-// Pixels per second a captured ghost drifts upward as it fades.
-export const GHOST_CAPTURED_RISE = 20;
+export const CAPTURE_PARTICLES = 40;
+// How many slow wisps float up out of a captured ghost, in its own colour.
+export const CAPTURE_WISPS = 18;
+// Screen shake when a ghost is captured: seconds, then pixels.
+export const CAPTURE_SHAKE_DURATION = 0.2;
+export const CAPTURE_SHAKE_MAGNITUDE = 2;
 
 // Danger.
 // Seconds between heartbeats when only one heart is left.
@@ -159,6 +162,11 @@ export const HEARTBEAT_INTERVAL = 1.1;
 // Screen shake when a ghost touches the player: seconds, then pixels.
 export const HIT_SHAKE_DURATION = 0.35;
 export const HIT_SHAKE_MAGNITUDE = 4;
+// Seconds the game keeps running after the player dies, so the fall is seen
+// before the game over screen, and after the last ghost fades before the win
+// screen.
+export const LOSE_PAUSE = 2.5;
+export const WIN_PAUSE = 1.5;
 
 /** Seconds the headphones warning takes to fade in, and again to fade out. */
 export const WARNING_FADE_TIME = 1;

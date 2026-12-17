@@ -24,6 +24,7 @@ export const ImageName = {
 	WinBackground: "win-background",
 	PlayerWalk: "player-walk",
 	PlayerIdle: "player-idle",
+	PlayerDeath: "player-death",
 	Ghosts: "ghosts",
 	GhostMaid: "ghost-maid",
 	Parquet: "parquet",
@@ -103,6 +104,7 @@ export const Direction = {
 export const PlayerStateName = {
 	Idle: "idle",
 	Walk: "walk",
+	Dead: "dead",
 };
 
 /**

@@ -58,6 +58,12 @@ export const imageDefinitions = [
 		height: 128,
 	},
 	{
+		name: ImageName.PlayerDeath,
+		path: `${PLAYER}/Death.png`,
+		width: 160,
+		height: 128,
+	},
+	{
 		name: ImageName.Ghosts,
 		path: "./assets/images/monster-ghost-11variations.png",
 		width: 192,

@@ -51,6 +51,11 @@ export default class ShyGhost extends Ghost {
 		return this.vanishTimer > 0;
 	}
 
+	/** @returns {ParticleColour} Its wisps are green, like its sprite. */
+	get captureColour() {
+		return { r: 150, g: 255, b: 170 };
+	}
+
 	/** @returns {boolean} The beam can't find it while it's vanished. */
 	get canBeLit() {
 		return !this.isVanished;

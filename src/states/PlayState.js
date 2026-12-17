@@ -6,13 +6,18 @@ import Vector from "@lib/Vector.js";
 import { PLAY_TRACKS } from "@src/assets.js";
 import {
 	CAPTURE_PARTICLES,
+	CAPTURE_SHAKE_DURATION,
+	CAPTURE_SHAKE_MAGNITUDE,
+	CAPTURE_WISPS,
 	DEBUG_TOGGLE_KEY,
 	GHOST_CRY_COOLDOWN,
 	HEARTBEAT_INTERVAL,
 	HIT_SHAKE_DURATION,
 	HIT_SHAKE_MAGNITUDE,
 	HUNTER_MIN_SPAWN_DISTANCE,
+	LOSE_PAUSE,
 	TILE_SIZE,
+	WIN_PAUSE,
 } from "@src/config.js";
 import Ghost from "@src/entities/Ghost.js";
 import HunterGhost from "@src/entities/HunterGhost.js";
@@ -21,7 +26,7 @@ import ShyGhost from "@src/entities/ShyGhost.js";
 import WispGhost from "@src/entities/WispGhost.js";
 import { GhostType, SoundName, StateName } from "@src/enums.js";
 import { MANSION } from "@src/levels.js";
-import { pickRandom } from "@src/random.js";
+import { pickRandom, randomBetween } from "@src/random.js";
 import AmbientSounds from "@src/systems/AmbientSounds.js";
 import Camera from "@src/systems/Camera.js";
 import DarknessRenderer from "@src/systems/DarknessRenderer.js";
@@ -77,6 +82,18 @@ export default class PlayState extends State {
 	totalGhosts = 0;
 	capturedGhosts = 0;
 
+	/**
+	 * The end screen to open once endTimer runs out, or null while the round
+	 * is still going. The game keeps running during that pause, so the
+	 * player sees themselves fall, or the last ghost fade.
+	 *
+	 * @type {string | null}
+	 */
+	endState = null;
+
+	/** Seconds left before endState opens. */
+	endTimer = 0;
+
 	/** Seconds until a ghost may cry out again. */
 	cryCooldown = 0;
 
@@ -107,6 +124,9 @@ export default class PlayState extends State {
 		);
 		this.totalGhosts = this.ghosts.length;
 		this.capturedGhosts = 0;
+		// A retry reuses this state, so clear the last round's ending.
+		this.endState = null;
+		this.endTimer = 0;
 		this.cryCooldown = 0;
 		this.heartbeatTimer = 0;
 		this.particles = new ParticleSystem();
@@ -146,7 +166,7 @@ export default class PlayState extends State {
 	 * @returns {void}
 	 */
 	update(dt) {
-		const { debug, input, stateMachine } = this.game;
+		const { debug, input } = this.game;
 		const { map, camera, player, flashlight } = this;
 
 		if (input.isKeyPressed(DEBUG_TOGGLE_KEY)) {
@@ -170,7 +190,9 @@ export default class PlayState extends State {
 			const wasCaptured = ghost.isCaptured;
 
 			// isLit is set before update() so capture uses this frame's beam.
-			ghost.isLit = ghost.canBeLit && flashlight.isLit(ghost.center);
+			// A fallen player's beam can't catch anything.
+			ghost.isLit =
+				!player.isDead && ghost.canBeLit && flashlight.isLit(ghost.center);
 			ghost.update(dt);
 
 			// The ghost cries out the moment the beam catches it.
@@ -190,22 +212,50 @@ export default class PlayState extends State {
 				if (!wasCaptured) {
 					this.captureGhost(ghost);
 				}
-			} else if (isAABBCollision(ghost.getHurtbox(), player.getHurtbox())) {
+			} else if (
+				!player.isDead &&
+				isAABBCollision(ghost.getHurtbox(), player.getHurtbox())
+			) {
 				this.hurtPlayer(player, ghost);
 			}
 		}
 
 		// Removing ghosts inside the loop above would skip the next one.
-		this.ghosts = this.ghosts.filter((ghost) => !ghost.isGone);
+		this.ghosts = this.ghosts.filter((ghost) => !ghost.isCaptured);
 		this.particles.update(dt);
 		this.updateHeartbeat(dt, player);
 
-		if (player.health <= 0) {
+		this.updateEnding(dt);
+	}
+
+	/**
+	 * Starts the pause before an end screen when the player dies or the last
+	 * ghost has faded, and opens the screen once the pause is over.
+	 *
+	 * @param {number} dt Elapsed seconds.
+	 * @returns {void}
+	 */
+	updateEnding(dt) {
+		const { player } = this;
+
+		if (this.endState) {
+			this.endTimer -= dt;
+
+			if (this.endTimer <= 0) {
+				this.game.stateMachine.change(this.endState);
+			}
+			return;
+		}
+
+		if (player?.isDead) {
 			this.game.sounds.play(SoundName.PlayerDeath);
-			stateMachine.change(StateName.GameOver);
+			player.die();
+			this.endState = StateName.GameOver;
+			this.endTimer = LOSE_PAUSE;
 		} else if (this.ghosts.length === 0) {
-			// Every ghost captured and faded away.
-			stateMachine.change(StateName.Win);
+			// Every ghost captured.
+			this.endState = StateName.Win;
+			this.endTimer = WIN_PAUSE;
 		}
 	}
 
@@ -264,11 +314,16 @@ export default class PlayState extends State {
 		ghost.silence();
 		this.game.sounds.play(ghost.captureSound);
 
-		// Spread evenly around a circle so it reads as a "pop", each at a
-		// random speed.
+		this.game.screenShake.start(
+			CAPTURE_SHAKE_DURATION,
+			CAPTURE_SHAKE_MAGNITUDE,
+		);
+
+		// A white "pop": spread evenly around a circle, each at a random
+		// speed, size and lifetime so the ring breaks up as it spreads.
 		for (let i = 0; i < CAPTURE_PARTICLES; i++) {
 			const angle = (Math.PI * 2 * i) / CAPTURE_PARTICLES;
-			const speed = 20 + Math.random() * 30;
+			const speed = randomBetween(30, 90);
 
 			this.particles.add(
 				new Particle(x, y, CAPTURE_COLOUR, {
@@ -276,9 +331,29 @@ export default class PlayState extends State {
 						Math.cos(angle) * speed,
 						Math.sin(angle) * speed,
 					),
-					lifetime: 0.6,
-					radius: 1.5,
+					lifetime: randomBetween(0.4, 0.9),
+					radius: randomBetween(1, 2),
 				}),
+			);
+		}
+
+		// Then slow wisps in the ghost's own colour float up out of it, as
+		// if what's left of it is drifting away.
+		for (let i = 0; i < CAPTURE_WISPS; i++) {
+			this.particles.add(
+				new Particle(
+					x + randomBetween(-6, 6),
+					y + randomBetween(-6, 6),
+					ghost.captureColour,
+					{
+						velocity: new Vector(
+							randomBetween(-12, 12),
+							randomBetween(-35, -15),
+						),
+						lifetime: randomBetween(1, 1.8),
+						radius: randomBetween(1.5, 2.5),
+					},
+				),
 			);
 		}
 	}

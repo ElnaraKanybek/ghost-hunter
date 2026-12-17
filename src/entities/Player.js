@@ -9,6 +9,7 @@ import {
 	PLAYER_SPEED,
 } from "@src/config.js";
 import { Direction, PlayerStateName } from "@src/enums.js";
+import PlayerDeadState from "@src/states/player/PlayerDeadState.js";
 import PlayerIdleState from "@src/states/player/PlayerIdleState.js";
 import PlayerWalkState from "@src/states/player/PlayerWalkState.js";
 import TileMap from "@src/systems/TileMap.js";
@@ -66,6 +67,10 @@ export default class Player extends Actor {
 			PlayerStateName.Walk,
 			new PlayerWalkState(services, this),
 		);
+		this.stateMachine.add(
+			PlayerStateName.Dead,
+			new PlayerDeadState(services, this),
+		);
 		this.stateMachine.change(PlayerStateName.Idle);
 	}
 
@@ -76,7 +81,26 @@ export default class Player extends Actor {
 	update(dt) {
 		this.damageCooldown = Math.max(0, this.damageCooldown - dt);
 		this.stateMachine.update(dt);
-		this.updateAim(dt);
+
+		// The flashlight stays where it was pointing once they've fallen.
+		if (!this.isDead) {
+			this.updateAim(dt);
+		}
+	}
+
+	/** @returns {boolean} Whether the last heart is gone. */
+	get isDead() {
+		return this.health <= 0;
+	}
+
+	/**
+	 * Falls to the floor. Called once, when the last heart goes.
+	 *
+	 * @returns {void}
+	 */
+	die() {
+		this.damageCooldown = 0;
+		this.stateMachine.change(PlayerStateName.Dead);
 	}
 
 	/**
@@ -192,7 +216,7 @@ export default class Player extends Actor {
 	render(context) {
 		const blinkStep = Math.floor(this.damageCooldown / PLAYER_BLINK_INTERVAL);
 
-		if (this.isInvincible && blinkStep % 2 === 0) {
+		if (this.isInvincible && !this.isDead && blinkStep % 2 === 0) {
 			return;
 		}
 

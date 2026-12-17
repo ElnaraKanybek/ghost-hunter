@@ -48,12 +48,6 @@ export default class Ghost extends Actor {
 	/** Seconds of beam collected so far, from 0 to CAPTURE_TIME. */
 	captureProgress = 0;
 
-	/**
-	 * Size and opacity once captured, from 1 down to 0 as it fades away.
-	 * GhostCapturedState lowers it.
-	 */
-	captureFade = 1;
-
 	/** Pixels per second. Subclasses can change it. */
 	speed = GHOST_SPEED;
 
@@ -286,9 +280,14 @@ export default class Ghost extends Actor {
 		return this.captureProgress >= CAPTURE_TIME;
 	}
 
-	/** @returns {boolean} Whether it has finished fading away after capture. */
-	get isGone() {
-		return this.isCaptured && this.captureFade <= 0;
+	/**
+	 * The colour of the wisps that float out of it when it's captured. Ghost
+	 * types with their own colour override it.
+	 *
+	 * @returns {ParticleColour} Wisp colour.
+	 */
+	get captureColour() {
+		return { r: 210, g: 225, b: 255 };
 	}
 
 	/**
@@ -300,12 +299,6 @@ export default class Ghost extends Actor {
 	 * @returns {void}
 	 */
 	updateVisibility(dt) {
-		// A captured ghost stays fully shown while it fades out on its own.
-		if (this.isCaptured) {
-			this.visibility = 1;
-			return;
-		}
-
 		this.visibility = this.isLit
 			? Math.min(1, this.visibility + GHOST_FADE_IN_SPEED * dt)
 			: Math.max(
@@ -336,23 +329,14 @@ export default class Ghost extends Actor {
 
 		context.save();
 
-		// A captured ghost shrinks toward its centre as it fades.
-		if (this.isCaptured) {
-			const { x: centerX, y: centerY } = this.center;
-			context.translate(centerX, centerY);
-			context.scale(this.captureFade, this.captureFade);
-			context.translate(-centerX, -centerY);
-		}
-
-		context.globalAlpha = 0.85 * this.visibility * this.captureFade;
+		context.globalAlpha = 0.85 * this.visibility;
 		frame.render(context, x, y, this.drawScale);
 
 		// Drawing the sprite again with "lighter" adds its colours on top,
 		// which makes it glow. The glow grows with capture progress.
 		if (this.captureFraction > 0) {
 			context.globalCompositeOperation = "lighter";
-			context.globalAlpha =
-				0.6 * this.captureFraction * this.visibility * this.captureFade;
+			context.globalAlpha = 0.6 * this.captureFraction * this.visibility;
 			frame.render(context, x, y, this.drawScale);
 		}
 		context.restore();

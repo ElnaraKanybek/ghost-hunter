@@ -296,10 +296,14 @@ export default class HunterGhost extends Ghost {
 		return {
 			x: this.center.x,
 			y: this.center.y,
-			// The glow shrinks away with her once she's captured.
-			radius: HUNTER_GLOW_RADIUS * pulse * this.captureFade,
+			radius: HUNTER_GLOW_RADIUS * pulse,
 			color: HUNTER_GLOW_COLOR,
 		};
+	}
+
+	/** @returns {ParticleColour} Her wisps are red, like her glow. */
+	get captureColour() {
+		return { r: 255, g: 70, b: 80 };
 	}
 
 	/** Backs off after taking a heart. @returns {void} */

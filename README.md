@@ -1,23 +1,13 @@
-# Final Project
-
-
-## 🕹️ itch.io Build
-
-Every push to `main` runs the **Build for itch.io** workflow, which bundles and minifies your game. To get the build:
-
-1. Open the **Actions** tab of your repo on GitHub and click the latest **Build for itch.io** run.
-2. Under **Artifacts**, download **itch-build**. It's a zip with `index.html` at its root.
-3. On your itch.io game page, set **Kind of project** to **HTML** and upload the zip.
-
-Using Matter.js? Uncomment its `<script>` tag in `index.html` and the build will include it.
-
----
-
 # Ghost Hunter
+🎮 **[Play on itch.io](https://elnarakan.itch.io/ghost-hunter)** — try it yourself
 
 ## ✒️ Pitch
 
 _Ghost Hunter_ is a top-down horror exploration game. The player moves with `w a s d`, and the flashlight always points in the direction the player is facing. The mansion is dark, so the flashlight cone is the only way to see the walls, furniture and ghosts. Holding the beam on a ghost for 4 seconds captures it, and ghosts that reach the player take a heart. There are three kinds of ghost: white wisps drift around, green shy ghosts flee the beam and turn invisible, and the red ghost maid hunts the player and dodges the beam. The player escapes by capturing every ghost before their 3 hearts run out.
+
+## Why I Built This
+
+I love playing horror games and wanted to create my own. Ghost Hunter was inspired by *Luigi's Mansion*. Like in that game, the flashlight is the main mechanic: you can only see what the beam touches, and the same beam is how you capture ghosts.
 
 ## 📜 Contract
 
@@ -145,22 +135,13 @@ The health hearts sit in the top left and the ghost counter in the top right, so
 
 None. Everything outside `lib/` is my own code.
 
----
-
-## 🎬 Final Submission
-
-> [!note]
-> For the final, fill in the **Final evidence** tab of the Contract Builder (video timestamp, code link, and self-assessment for each row), then replace your contract section with the updated Markdown.
-
-Video shared with Vik in Teams on _date_. Our itch.io page is _link_.
-
 ## 🧪 Playtest
 
 What our playtesters told me:
 
 - Several players said the flashlight doesn't stay pointed diagonally and is hard to control.
 
-What we're changing because of it:
+What I'm changing because of it:
 
 - Nothing in the contract. Aiming by walking direction is the main challenge of the game, so it stays.
 - The beam now keeps its diagonal direction when the player stops. Players never let go of both keys on the same frame, so it used to snap straight the moment they stopped walking.
